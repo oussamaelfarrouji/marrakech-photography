@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Studio Settings — Marrakech Photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-sub">
+  <header class="site-chrome">
+    <a href="./" class="brand-pill" style="opacity:1;pointer-events:auto;">&larr; Marrakech Photography</a>
+  </header>
+
+  <main class="sub-container" style="max-width:960px;">
+    <div class="editorial-eyebrow">Central Configuration Manager</div>
+    <h1 class="display-title" style="font-size:clamp(42px,6vw,78px);">Studio Settings</h1>
+    <p class="lead-copy" style="max-width:680px;">
+      Update your WhatsApp number, email, Instagram, Google Business Profile, Airbnb listing links, GA4 Measurement ID, and Google Search Console token in one place—then download your ready-to-replace <code>js/config.js</code> file (no code editing required).
+    </p>
+
+    <form id="admin-form" class="book-form" style="margin-top:48px;">
+      <div class="form-two-col">
+        <div class="field-group">
+          <label class="field-label" for="a-wa-raw">WhatsApp number (digits only, e.g. 212634752706)</label>
+          <input class="field-input" id="a-wa-raw" type="text" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="a-wa-disp">WhatsApp display format</label>
+          <input class="field-input" id="a-wa-disp" type="text" />
+        </div>
+      </div>
+
+      <div class="form-two-col">
+        <div class="field-group">
+          <label class="field-label" for="a-email">Business Email</label>
+          <input class="field-input" id="a-email" type="email" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="a-area">Service Location / Address</label>
+          <input class="field-input" id="a-area" type="text" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="a-ig">Instagram Profile URL</label>
+        <input class="field-input" id="a-ig" type="url" />
+      </div>
+
+      <div class="form-two-col">
+        <div class="field-group">
+          <label class="field-label" for="a-gbp">Google Business Profile URL</label>
+          <input class="field-input" id="a-gbp" type="url" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="a-gmaps">Google Maps Directions URL (optional)</label>
+          <input class="field-input" id="a-gmaps" type="url" placeholder="Leave blank if no public street address" />
+        </div>
+      </div>
+
+      <div class="form-two-col">
+        <div class="field-group">
+          <label class="field-label" for="a-airbnb-svc-title">Airbnb Services Listing Title</label>
+          <input class="field-input" id="a-airbnb-svc-title" type="text" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="a-airbnb-svc-url">Airbnb Services Listing URL</label>
+          <input class="field-input" id="a-airbnb-svc-url" type="url" placeholder="https://www.airbnb.com/..." />
+        </div>
+      </div>
+
+      <div class="form-two-col">
+        <div class="field-group">
+          <label class="field-label" for="a-airbnb-exp-title">Airbnb Experiences Listing Title</label>
+          <input class="field-input" id="a-airbnb-exp-title" type="text" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="a-airbnb-exp-url">Airbnb Experiences Listing URL</label>
+          <input class="field-input" id="a-airbnb-exp-url" type="url" placeholder="https://www.airbnb.com/experiences/..." />
+        </div>
+      </div>
+
+      <div class="form-two-col">
+        <div class="field-group">
+          <label class="field-label" for="a-ga4">Google Analytics 4 Measurement ID (e.g. G-XXXXXXXXXX)</label>
+          <input class="field-input" id="a-ga4" type="text" placeholder="G-XXXXXXXXXX" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="a-gsc">Google Search Console Meta Token</label>
+          <input class="field-input" id="a-gsc" type="text" placeholder="Verification content token" />
+        </div>
+      </div>
+
+      <div class="cta-strip">
+        <button type="button" class="pill-btn pill-btn-dark" id="download-config-btn">Download updated js/config.js</button>
+        <button type="button" class="pill-btn" id="copy-config-btn">Copy config.js code</button>
+      </div>
+      <p class="book-privacy-note" id="admin-status">Replace <code>js/config.js</code> in your project folder, run <code>node scripts/build-seo.js</code>, and push to GitHub.</p>
+    </form>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    const c = window.SITE_CONFIG;
+    document.getElementById("a-wa-raw").value = c.contact.whatsappRaw || "";
+    document.getElementById("a-wa-disp").value = c.contact.whatsappDisplay || "";
+    document.getElementById("a-email").value = c.contact.email || "";
+    document.getElementById("a-area").value = c.brand.serviceArea || "";
+    document.getElementById("a-ig").value = c.contact.instagramUrl || "";
+    document.getElementById("a-gbp").value = c.integrations.googleBusinessUrl || "";
+    document.getElementById("a-gmaps").value = c.integrations.googleMapsUrl || "";
+    document.getElementById("a-airbnb-svc-title").value = c.integrations.airbnbServices.title || "";
+    document.getElementById("a-airbnb-svc-url").value = c.integrations.airbnbServices.url || "";
+    document.getElementById("a-airbnb-exp-title").value = c.integrations.airbnbExperiences.title || "";
+    document.getElementById("a-airbnb-exp-url").value = c.integrations.airbnbExperiences.url || "";
+    document.getElementById("a-ga4").value = c.analytics.ga4MeasurementId || "";
+    document.getElementById("a-gsc").value = c.analytics.searchConsoleVerification || "";
+
+    function buildConfigText() {
+      const next = JSON.parse(JSON.stringify(c));
+      next.contact.whatsappRaw = document.getElementById("a-wa-raw").value.trim().replace(/[^\d]/g, "");
+      next.contact.whatsappDisplay = document.getElementById("a-wa-disp").value.trim();
+      next.contact.email = document.getElementById("a-email").value.trim();
+      next.brand.serviceArea = document.getElementById("a-area").value.trim();
+      next.contact.instagramUrl = document.getElementById("a-ig").value.trim();
+      next.integrations.googleBusinessUrl = document.getElementById("a-gbp").value.trim();
+      next.integrations.googleMapsUrl = document.getElementById("a-gmaps").value.trim();
+      next.integrations.airbnbServices.title = document.getElementById("a-airbnb-svc-title").value.trim();
+      next.integrations.airbnbServices.url = document.getElementById("a-airbnb-svc-url").value.trim();
+      next.integrations.airbnbExperiences.title = document.getElementById("a-airbnb-exp-title").value.trim();
+      next.integrations.airbnbExperiences.url = document.getElementById("a-airbnb-exp-url").value.trim();
+      next.analytics.ga4MeasurementId = document.getElementById("a-ga4").value.trim();
+      next.analytics.searchConsoleVerification = document.getElementById("a-gsc").value.trim();
+
+      return `const SITE_CONFIG = ${JSON.stringify(next, null, 2)};\n\nif (typeof window !== "undefined") {\n  window.SITE_CONFIG = SITE_CONFIG;\n}\nif (typeof module !== "undefined" && module.exports) {\n  module.exports = SITE_CONFIG;\n}\n`;
+    }
+
+    document.getElementById("download-config-btn").addEventListener("click", () => {
+      const blob = new Blob([buildConfigText()], { type: "application/javascript" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "config.js";
+      a.click();
+      document.getElementById("admin-status").textContent = "Downloaded config.js! Replace js/config.js in your folder and run node scripts/build-seo.js.";
+    });
+
+    document.getElementById("copy-config-btn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(buildConfigText());
+      document.getElementById("admin-status").textContent = "Copied updated config.js to clipboard!";
+    });
+  </script>
+</body>
+</html>

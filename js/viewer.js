@@ -41,6 +41,14 @@
     return window.SITE_DATA.series;
   }
 
+  function resolveAsset(p) {
+    return typeof window.MP_ASSET === 'function' ? window.MP_ASSET(p) : p;
+  }
+
+  function resolveUrl(route, query) {
+    return typeof window.MP_URL === 'function' ? window.MP_URL(route, null, query) : `#${route}`;
+  }
+
   function renderFilmstrip(series) {
     filmstripEl.innerHTML = '';
     series.frames.forEach((src, i) => {
@@ -50,7 +58,7 @@
       btn.setAttribute('aria-label', `Frame ${i + 1} of ${series.frames.length}`);
       btn.setAttribute('aria-selected', i === frameIdx ? 'true' : 'false');
       const img = document.createElement('img');
-      img.src = src;
+      img.src = resolveAsset(src);
       img.alt = `${series.title} thumbnail ${i + 1}`;
       btn.appendChild(img);
       btn.addEventListener('click', (e) => {
@@ -74,7 +82,7 @@
     ];
     srcs.forEach((src) => {
       const img = new Image();
-      img.src = src;
+      img.src = resolveAsset(src);
     });
   }
 
@@ -100,15 +108,19 @@
   function updateView(rebuildFilmstrip = true, sourceRect = null) {
     const list = getSeriesList();
     const series = list[seriesIdx];
-    const src = series.frames[frameIdx];
+    const src = resolveAsset(series.frames[frameIdx]);
 
     titleEl.textContent = series.title;
     sub1El.textContent = `${series.category}, ${series.year}`;
     sub2El.textContent = `${series.client}, ${series.location}`;
     counterEl.textContent = `${frameIdx + 1} / ${series.frames.length}`;
 
-    openSeriesEl.href = `#/work/${series.slug}`;
-    bookEl.href = `#/book?service=${encodeURIComponent(series.category)}`;
+    openSeriesEl.href = resolveUrl(`/work/${series.slug}`);
+    bookEl.href = resolveUrl('/book-a-shoot', `service=${encodeURIComponent(series.category)}`);
+
+    if (window.MPAnalytics) {
+      window.MPAnalytics.event('portfolio_view', { series_slug: series.slug, series_title: series.title });
+    }
 
     const incoming = activeSlot === 0 ? imgB : imgA;
     const outgoing = activeSlot === 0 ? imgA : imgB;

@@ -1,96 +1,636 @@
 /**
- * MARRAKECH PHOTOGRAPHY — SPA Router & Page Renderers
- * Pages: Home Wall (#/), Work (#/work), Series (#/work/:slug), Services (#/services),
- *        Book (#/book), About (#/about), Privacy (#/privacy), 404 (#/404)
+ * MARRAKECH PHOTOGRAPHY — Core Multilingual App, Navigation, Hydration & Page Renderers
+ * Works seamlessly with pre-rendered static SEO HTML pages (/en/, /fr/, /ar/...)
+ * AND preserves legacy #/... hash URLs and the full-screen 3-plane Wall homepage.
  */
 (function () {
-  const appEl = document.getElementById('app');
-  const menuTrigger = document.getElementById('menu-trigger');
-  const menuOverlay = document.getElementById('menu-overlay');
-  const menuPriceList = document.getElementById('menu-price-list');
-  const menuContacts = document.getElementById('menu-contacts');
-  const menuWorkCount = document.getElementById('menu-work-count');
-  const menuCopyright = document.getElementById('menu-copyright');
-  const backPill = document.getElementById('back-pill');
-  const indexPreview = document.getElementById('index-preview');
-  const indexPreviewImg = document.getElementById('index-preview-img');
-
+  const cfg = window.SITE_CONFIG;
   const data = window.SITE_DATA;
-  let workState = { category: 'All', view: 'grid' };
-  let previousHash = '#/';
+  const content = window.SITE_CONTENT;
+  const journal = window.SITE_JOURNAL;
+  const i18n = window.SITE_I18N;
+  const WA = window.MPWhatsApp;
+  const Track = window.MPAnalytics;
+
+  const body = document.body;
+  const ROOT = body.dataset.root || "";
+  const PAGE_ROUTE = body.dataset.route || "/";
+  const PAGE_LANG = body.dataset.lang || "en";
+
+  // Resolve active UI language (SEO pages keep their URL lang; extra UI langs like ES/DE/IT/PT/ZH persist in localStorage)
+  function resolveActiveLang() {
+    let stored = null;
+    try {
+      stored = localStorage.getItem("mp_lang");
+    } catch (_) {}
+    if (PAGE_LANG === "fr" || PAGE_LANG === "ar") {
+      return PAGE_LANG;
+    }
+    if (stored && i18n.I18N[stored] && stored !== "fr" && stored !== "ar") {
+      return stored;
+    }
+    return PAGE_LANG || "en";
+  }
+
+  let activeLang = resolveActiveLang();
+  let pack = i18n.getPack(activeLang);
+  let contentLang = i18n.getContentLang(activeLang);
+
+  // Global asset and clean SEO URL helpers shared with wall.js & viewer.js
+  window.MP_ASSET = function (path) {
+    if (!path) return "";
+    if (/^(https?:|data:|\/)/.test(path)) return path;
+    return ROOT + path;
+  };
+
+  window.MP_URL = function (route, targetLang, queryStr) {
+    const langCode = targetLang || activeLang;
+    const seoTree = langCode === "fr" || langCode === "ar" ? langCode : "en";
+    const clean = (route || "/").replace(/^\/+|\/+$/g, "");
+    const suffix = clean ? `${seoTree}/${clean}/` : `${seoTree}/`;
+    return ROOT + suffix + (queryStr ? `?${queryStr}` : "");
+  };
+
+  function asset(p) {
+    return window.MP_ASSET(p);
+  }
+
+  function url(route, queryStr, langOverride) {
+    return window.MP_URL(route, langOverride, queryStr);
+  }
+
+  function applyDirection() {
+    document.documentElement.lang = pack.htmlLang || activeLang;
+    document.documentElement.dir = pack.dir || "ltr";
+  }
+
+  // Handle legacy hash URLs on root index.html (e.g. /#/work -> /en/work/)
+  function handleLegacyHash() {
+    const h = location.hash;
+    if (!h || h === "#" || h === "#/") return false;
+    const cleaned = h.replace(/^#/, "");
+    const [rawPath, q] = cleaned.split("?");
+    const p = rawPath.replace(/\/+$/, "");
+    const map = {
+      "/work": "/work",
+      "/services": "/services",
+      "/locations": "/locations",
+      "/about": "/about",
+      "/journal": "/journal",
+      "/book": "/book-a-shoot",
+      "/book-a-shoot": "/book-a-shoot",
+      "/privacy": "/privacy-policy",
+      "/privacy-policy": "/privacy-policy",
+      "/terms": "/terms"
+    };
+    if (map[p]) {
+      location.replace(url(map[p], q));
+      return true;
+    }
+    if (p.startsWith("/work/")) {
+      location.replace(url(p, q));
+      return true;
+    }
+    return false;
+  }
 
   /* ------------------------------------------------------------------
-     GLOBAL MENU HYDRATION & TOGGLE
+     SHARED EDITORIAL SECTIONS (Footer, Google Business, Airbnb, Breadcrumbs)
      ------------------------------------------------------------------ */
-  function hydrateMenu() {
-    menuWorkCount.textContent = String(data.series.length);
-    menuCopyright.textContent = data.studio.copyright;
+  function renderBreadcrumbs(items) {
+    return `
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        ${items
+          .map((item, idx) =>
+            idx < items.length - 1
+              ? `<a href="${item.href}">${item.label}</a><span aria-hidden="true">/</span>`
+              : `<span aria-current="page">${item.label}</span>`
+          )
+          .join("")}
+      </nav>`;
+  }
 
-    menuPriceList.innerHTML = data.services
-      .map(
-        (s) => `
-        <div class="menu-price-row">
-          <span class="menu-price-name">${s.name}</span>
-          <span class="menu-price-val">${s.menuPrice}</span>
-        </div>`
-      )
-      .join('');
+  function renderGoogleSection() {
+    const gUrl = cfg.integrations.googleBusinessUrl;
+    const mapsUrl = cfg.integrations.googleMapsUrl;
+    const revUrl = cfg.integrations.googleReviewUrl || gUrl;
+    return `
+      <section class="editorial-band" id="google-business">
+        <div class="editorial-eyebrow">${pack.home.googleEyebrow}</div>
+        <div class="editorial-two-col">
+          <div>
+            <h2 class="editorial-h2">${pack.home.googleTitle}</h2>
+            <p class="editorial-sub">${pack.home.googleLead}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;align-items:flex-start;">
+            <p class="editorial-row-desc">${cfg.brand.name} — ${cfg.brand.serviceArea}</p>
+            <div class="cta-strip" style="margin-top:4px;">
+              ${gUrl ? `<a href="${gUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark" data-track="google_business_click" data-track-label="View Profile">${pack.home.googleViewProfile} &#8599;</a>` : ""}
+              ${gUrl ? `<a href="${gUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="google_business_click" data-track-label="Read Reviews">${pack.home.googleReadReviews} &#8599;</a>` : ""}
+              ${revUrl ? `<a href="${revUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="google_business_click" data-track-label="Leave Review">${pack.home.googleLeaveReview} &#8599;</a>` : ""}
+              ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="google_business_click" data-track-label="Directions">${pack.home.googleDirections} &#8599;</a>` : ""}
+            </div>
+          </div>
+        </div>
+      </section>`;
+  }
 
-    menuContacts.innerHTML = `
-      <a href="mailto:${data.studio.email}" class="text-link">${data.studio.email}</a>
-      <a href="tel:${data.studio.phone.replace(/\s+/g, '')}" class="text-link">${data.studio.phone}</a>
-      <p class="menu-location-note">${data.studio.locationNote}</p>
-      <a href="${data.studio.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn">${data.studio.instagramLabel} &#8599;</a>
+  function renderAirbnbSection() {
+    const svc = cfg.integrations.airbnbServices;
+    const exp = cfg.integrations.airbnbExperiences;
+    const svcLink = svc.url
+      ? `<a href="${svc.url}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="airbnb_services_click">${pack.home.airbnbServicesCta} &#8599;</a>`
+      : `<a href="${WA.quickUrl(pack, `Airbnb Services: ${svc.title}`)}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="airbnb_services_click">${pack.home.airbnbServicesFallbackCta} &#8599;</a>`;
+    const expLink = exp.url
+      ? `<a href="${exp.url}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="airbnb_experiences_click">${pack.home.airbnbExpCta} &#8599;</a>`
+      : `<a href="${WA.quickUrl(pack, `Airbnb Experiences: ${exp.title}`)}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="airbnb_experiences_click">${pack.home.airbnbServicesFallbackCta} &#8599;</a>`;
+
+    return `
+      <section class="editorial-band" id="experiences">
+        <div class="editorial-eyebrow">${pack.home.airbnbEyebrow}</div>
+        <div class="editorial-band-head">
+          <div>
+            <h2 class="editorial-h2">${pack.home.airbnbTitle}</h2>
+            <p class="editorial-sub">${pack.home.airbnbLead}</p>
+          </div>
+        </div>
+        <div class="editorial-two-col">
+          <article class="media-tile">
+            <div class="media-tile-img">
+              <img src="${asset("photos/personal-brand/riad-host/01.jpg")}" alt="${svc.title}" loading="lazy" />
+            </div>
+            <div class="media-tile-meta"><span>${pack.home.airbnbServicesLabel}</span></div>
+            <h3 class="editorial-h3">${svc.title}</h3>
+            <p class="media-tile-desc">${pack.home.airbnbServicesDesc}</p>
+            <div>${svcLink}</div>
+          </article>
+
+          <article class="media-tile">
+            <div class="media-tile-img">
+              <img src="${asset("photos/interiors/riad-dar-el-bacha/01.jpg")}" alt="${exp.title}" loading="lazy" />
+            </div>
+            <div class="media-tile-meta"><span>${pack.home.airbnbExpLabel}</span></div>
+            <h3 class="editorial-h3">${exp.title}</h3>
+            <p class="media-tile-desc">${pack.home.airbnbExpDesc}</p>
+            <div>${expLink}</div>
+          </article>
+        </div>
+      </section>`;
+  }
+
+  function renderWhatsappCtaBand(contextNote) {
+    const waHref = WA.quickUrl(pack, contextNote);
+    return `
+      <section class="editorial-band">
+        <div class="editorial-two-col" style="align-items:end;">
+          <div>
+            <h2 class="editorial-h2">${pack.home.ctaTitle}</h2>
+            <p class="editorial-sub">${pack.home.ctaLead}</p>
+          </div>
+          <div class="cta-strip" style="justify-content:flex-start;margin-top:0;">
+            <a href="${url("/book-a-shoot")}" class="pill-btn pill-btn-dark">${pack.common.requestQuote}</a>
+            <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="whatsapp_click" data-track-label="CTA Band">${pack.common.chatOnWhatsapp} &#8599;</a>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function renderFooter() {
+    const gUrl = cfg.integrations.googleBusinessUrl;
+    const svc = cfg.integrations.airbnbServices;
+    const exp = cfg.integrations.airbnbExperiences;
+
+    return `
+      <footer class="site-footer">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-heading">${pack.footer.navHeading}</div>
+            <ul class="footer-links">
+              <li><a href="${url("/")}">${pack.nav.wall}</a></li>
+              <li><a href="${url("/work")}">${pack.nav.work}</a></li>
+              <li><a href="${url("/services")}">${pack.nav.services}</a></li>
+              <li><a href="${url("/locations")}">${pack.nav.locations}</a></li>
+              <li><a href="${url("/about")}">${pack.nav.about}</a></li>
+              <li><a href="${url("/journal")}">${pack.nav.journal}</a></li>
+              <li><a href="${url("/book-a-shoot")}">${pack.nav.book}</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer-heading">${pack.footer.servicesHeading}</div>
+            <ul class="footer-links">
+              ${content.SERVICES.slice(0, 7)
+                .map((s) => `<li><a href="${url(`/services/${s.slug}`)}">${s[contentLang].name}</a></li>`)
+                .join("")}
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer-heading">${pack.footer.locationsHeading}</div>
+            <ul class="footer-links">
+              ${content.LOCATIONS.map((loc) => `<li><a href="${url(`/locations/${loc.slug}`)}">${loc[contentLang].name}</a></li>`).join("")}
+            </ul>
+          </div>
+
+          <div>
+            <div class="footer-heading">${pack.footer.contactHeading}</div>
+            <ul class="footer-links">
+              <li><a href="${WA.quickUrl(pack)}" target="_blank" rel="noopener noreferrer" data-track="whatsapp_click" data-track-label="Footer WhatsApp">WhatsApp: ${cfg.contact.whatsappDisplay} &#8599;</a></li>
+              <li><a href="mailto:${cfg.contact.email}">${cfg.contact.email}</a></li>
+              <li><a href="${cfg.contact.instagramUrl}" target="_blank" rel="noopener noreferrer" data-track="instagram_click">Instagram (${cfg.contact.instagramHandle}) &#8599;</a></li>
+              ${gUrl ? `<li><a href="${gUrl}" target="_blank" rel="noopener noreferrer" data-track="google_business_click">Google Business Profile &#8599;</a></li>` : ""}
+              ${svc.url ? `<li><a href="${svc.url}" target="_blank" rel="noopener noreferrer" data-track="airbnb_services_click">Airbnb: ${svc.title} &#8599;</a></li>` : `<li><span>Airbnb: ${svc.title}</span></li>`}
+              ${exp.url ? `<li><a href="${exp.url}" target="_blank" rel="noopener noreferrer" data-track="airbnb_experiences_click">Airbnb: ${exp.title} &#8599;</a></li>` : `<li><span>Airbnb: ${exp.title}</span></li>`}
+              <li style="color:var(--ink-muted);padding-top:4px;">${cfg.brand.serviceArea}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>${data.studio.copyright} — ${cfg.brand.serviceArea}</span>
+          <div class="footer-legal">
+            <a href="${url("/privacy-policy")}" class="text-link">${pack.footer.privacy}</a>
+            <a href="${url("/terms")}" class="text-link">${pack.footer.terms}</a>
+            <a href="${ROOT}admin.html" class="text-link">${pack.footer.admin}</a>
+          </div>
+        </div>
+      </footer>`;
+  }
+
+  /* ------------------------------------------------------------------
+     CHROME, LANGUAGE SELECTOR, FLOATING WHATSAPP & GLOBAL MENU
+     ------------------------------------------------------------------ */
+  function hydrateChromeAndMenu() {
+    applyDirection();
+
+    const brandPill = document.getElementById("brand-pill");
+    const backPill = document.getElementById("back-pill");
+    const menuTrigger = document.getElementById("menu-trigger");
+    const menuOverlay = document.getElementById("menu-overlay");
+    const menuLinks = document.getElementById("menu-links");
+    const menuPriceList = document.getElementById("menu-price-list");
+    const menuContacts = document.getElementById("menu-contacts");
+    const menuCopyright = document.getElementById("menu-copyright");
+    const menuPrivacyLink = document.getElementById("menu-privacy-link");
+    const menuTermsLink = document.getElementById("menu-terms-link");
+    const menuProcessLink = document.getElementById("menu-process-link");
+    const menuPriceLabel = document.getElementById("menu-price-label");
+    const menuStudioLabel = document.getElementById("menu-studio-label");
+    const chromeWa = document.getElementById("chrome-wa-pill");
+    const floatingWa = document.getElementById("floating-wa");
+    const langBtn = document.getElementById("lang-btn");
+    const langDropdown = document.getElementById("lang-dropdown");
+    const langSwitcher = document.getElementById("lang-switcher");
+
+    if (brandPill) {
+      brandPill.href = url("/");
+      brandPill.textContent = cfg.brand.name;
+    }
+
+    if (backPill) {
+      backPill.innerHTML = `<span aria-hidden="true">${pack.dir === "rtl" ? "&rarr;" : "&larr;"}</span> ${pack.nav.back}`;
+      backPill.onclick = () => {
+        if (window.history.length > 1 && document.referrer.includes(location.host)) {
+          window.history.back();
+        } else {
+          location.href = url("/work");
+        }
+      };
+    }
+
+    const quickWaUrl = WA.quickUrl(pack);
+    if (chromeWa) {
+      chromeWa.href = url("/book-a-shoot");
+      chromeWa.innerHTML = `<span class="wa-dot" aria-hidden="true"></span><span>${pack.nav.whatsapp}</span>`;
+    }
+    if (floatingWa) {
+      floatingWa.href = quickWaUrl;
+      floatingWa.innerHTML = `<span class="wa-dot" aria-hidden="true"></span><span>${pack.common.chatOnWhatsapp}</span>`;
+    }
+
+    // Language selector (EN / FR / AR + ES / DE / IT / PT / ZH)
+    if (langBtn && langDropdown && langSwitcher) {
+      const currentMeta = cfg.i18n.languages.find((l) => l.code === activeLang) || cfg.i18n.languages[0];
+      langBtn.innerHTML = `<span>${currentMeta.label}</span><span aria-hidden="true">&#9662;</span>`;
+      langDropdown.innerHTML = cfg.i18n.languages
+        .map(
+          (l) => `
+          <button type="button" class="lang-option ${l.code === activeLang ? "is-active" : ""}" data-lang-choice="${l.code}">
+            <span>${l.name}</span>
+            <small>${l.label}</small>
+          </button>`
+        )
+        .join("");
+
+      langBtn.onclick = (e) => {
+        e.stopPropagation();
+        const open = !langSwitcher.classList.contains("is-open");
+        langSwitcher.classList.toggle("is-open", open);
+        langBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+
+      document.addEventListener("click", (e) => {
+        if (!langSwitcher.contains(e.target)) {
+          langSwitcher.classList.remove("is-open");
+          langBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      langDropdown.querySelectorAll("[data-lang-choice]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const chosen = btn.dataset.langChoice;
+          try {
+            localStorage.setItem("mp_lang", chosen);
+          } catch (_) {}
+          const meta = cfg.i18n.languages.find((l) => l.code === chosen);
+          const targetSeo = meta ? meta.seoTree : "en";
+          const currentSeo = PAGE_LANG === "fr" || PAGE_LANG === "ar" ? PAGE_LANG : "en";
+          if (targetSeo !== currentSeo || PAGE_ROUTE === "/") {
+            location.href = url(PAGE_ROUTE, "", chosen);
+          } else {
+            activeLang = chosen;
+            pack = i18n.getPack(activeLang);
+            contentLang = i18n.getContentLang(activeLang);
+            langSwitcher.classList.remove("is-open");
+            hydrateChromeAndMenu();
+            renderPage();
+          }
+        });
+      });
+    }
+
+    // Menu links (exact Catchlight bold typographic menu expanded with Locations & Journal)
+    if (menuLinks) {
+      menuLinks.innerHTML = `
+        <li><a href="${url("/")}" class="menu-link">${pack.nav.wall}</a></li>
+        <li><a href="${url("/work")}" class="menu-link">${pack.nav.work}<sup class="menu-count">${data.series.length}</sup></a></li>
+        <li><a href="${url("/services")}" class="menu-link">${pack.nav.services}</a></li>
+        <li><a href="${url("/locations")}" class="menu-link">${pack.nav.locations}</a></li>
+        <li><a href="${url("/about")}" class="menu-link">${pack.nav.about}</a></li>
+        <li><a href="${url("/journal")}" class="menu-link">${pack.nav.journal}</a></li>
+        <li><a href="${url("/book-a-shoot")}" class="menu-link">${pack.nav.book}</a></li>
+      `;
+    }
+
+    if (menuPriceLabel) menuPriceLabel.textContent = pack.common.quotationModel;
+    if (menuStudioLabel) menuStudioLabel.textContent = pack.common.studio;
+    if (menuCopyright) menuCopyright.textContent = data.studio.copyright;
+    if (menuPrivacyLink) {
+      menuPrivacyLink.href = url("/privacy-policy");
+      menuPrivacyLink.textContent = pack.nav.privacy;
+    }
+    if (menuTermsLink) {
+      menuTermsLink.href = url("/terms");
+      menuTermsLink.textContent = pack.nav.terms;
+    }
+    if (menuProcessLink) {
+      menuProcessLink.href = url("/services");
+      menuProcessLink.textContent = pack.nav.pricesProcess;
+    }
+
+    if (menuPriceList) {
+      menuPriceList.innerHTML = content.SERVICES.slice(0, 7)
+        .map(
+          (s) => `
+          <a href="${url(`/services/${s.slug}`)}" class="menu-price-row">
+            <span class="menu-price-name">${s[contentLang].name}</span>
+            <span class="menu-price-val">${pack.common.customQuotation}</span>
+          </a>`
+        )
+        .join("");
+    }
+
+    if (menuContacts) {
+      menuContacts.innerHTML = `
+        <a href="${quickWaUrl}" target="_blank" rel="noopener noreferrer" class="text-link" data-track="whatsapp_click" data-track-label="Menu WhatsApp">WhatsApp: ${cfg.contact.whatsappDisplay}</a>
+        <a href="mailto:${cfg.contact.email}" class="text-link">${cfg.contact.email}</a>
+        <p class="menu-location-note">${cfg.brand.serviceArea}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="${cfg.contact.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="instagram_click">Instagram &#8599;</a>
+          ${cfg.integrations.googleBusinessUrl ? `<a href="${cfg.integrations.googleBusinessUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="google_business_click">Google &#8599;</a>` : ""}
+        </div>
+      `;
+    }
+
+    // Menu open/close bindings (bind once)
+    if (menuTrigger && !menuTrigger.dataset.bound) {
+      menuTrigger.dataset.bound = "1";
+      const setMenuOpen = (open) => {
+        body.classList.toggle("menu-open", open);
+        body.classList.toggle("no-scroll", open);
+        menuTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+        menuTrigger.setAttribute("aria-label", open ? pack.nav.menuClose : pack.nav.menuOpen);
+        menuOverlay.setAttribute("aria-hidden", open ? "false" : "true");
+      };
+      menuTrigger.addEventListener("click", () => setMenuOpen(!body.classList.contains("menu-open")));
+      menuOverlay.addEventListener("click", (e) => {
+        if (e.target.closest("a")) setMenuOpen(false);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && body.classList.contains("menu-open")) setMenuOpen(false);
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     HOMEPAGE — PRESERVED 3-PLANE WALL + EXTENDED EDITORIAL SECTIONS
+     ------------------------------------------------------------------ */
+  function renderHome(appEl) {
+    body.classList.add("page-home");
+    body.classList.remove("page-sub", "show-back");
+    appEl.innerHTML = "";
+
+    // 1. Mount the exact preserved endless 3-plane Wall
+    window.Wall.mount(appEl);
+
+    // 2. Subtle bottom-center frosted pill to open the extended editorial studio overview
+    const exploreBtn = document.createElement("button");
+    exploreBtn.type = "button";
+    exploreBtn.className = "wall-explore-pill";
+    exploreBtn.id = "wall-explore-pill";
+    exploreBtn.innerHTML = `<span>${pack.nav.exploreStudio}</span><span aria-hidden="true">&darr;</span>`;
+    appEl.appendChild(exploreBtn);
+
+    // 3. Extended editorial homepage sheet (Selected Work, Services, About, Locations, Google, Airbnb, Journal, WhatsApp CTA, Footer)
+    const sheet = document.createElement("div");
+    sheet.className = "home-editorial-sheet";
+    sheet.id = "home-editorial-sheet";
+    sheet.setAttribute("aria-hidden", "true");
+
+    const selectedSeries = data.series.slice(0, 6);
+    const featuredJournal = journal.slice(0, 3);
+
+    sheet.innerHTML = `
+      <div class="sub-container" style="padding-top:96px;">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:18px;">
+          <button type="button" class="pill-btn" id="close-explore-sheet">&uarr; ${pack.nav.backToWall}</button>
+        </div>
+
+        <!-- Selected Work -->
+        <section class="editorial-band" style="border-top:none;padding-top:8px;">
+          <div class="editorial-band-head">
+            <div>
+              <div class="editorial-eyebrow">${pack.nav.work} (${data.series.length})</div>
+              <h2 class="editorial-h2">${pack.home.selectedWorkTitle}</h2>
+              <p class="editorial-sub">${pack.home.selectedWorkLead}</p>
+            </div>
+            <a href="${url("/work")}" class="pill-btn">${pack.common.viewAllWork}</a>
+          </div>
+          <div class="work-grid">
+            ${selectedSeries
+              .map(
+                (s) => `
+              <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
+                <div class="work-card-img-wrap">
+                  <img src="${asset(s.frames[0])}" alt="${s.title} — ${s.location}" loading="lazy" />
+                </div>
+                <div class="work-card-caption">
+                  <span class="work-card-name">${s.title}</span>
+                  <span class="work-card-sub">${s.category}, ${s.year}</span>
+                </div>
+              </a>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- Photography Services -->
+        <section class="editorial-band">
+          <div class="editorial-band-head">
+            <div>
+              <div class="editorial-eyebrow">${pack.nav.services}</div>
+              <h2 class="editorial-h2">${pack.home.servicesTitle}</h2>
+              <p class="editorial-sub">${pack.home.servicesLead}</p>
+            </div>
+            <a href="${url("/services")}" class="pill-btn">${pack.common.viewAllServices}</a>
+          </div>
+          <div class="editorial-list-table">
+            ${content.SERVICES.map((s) => {
+              const loc = s[contentLang];
+              return `
+                <div class="editorial-list-row">
+                  <a href="${url(`/services/${s.slug}`)}" class="editorial-row-title">${loc.name}</a>
+                  <p class="editorial-row-desc">${loc.shortDesc}</p>
+                  <a href="${url("/book-a-shoot", `service=${encodeURIComponent(s.bookingLabel[contentLang] || loc.name)}`)}" class="pill-btn">${pack.common.requestQuoteShort}</a>
+                </div>`;
+            }).join("")}
+          </div>
+        </section>
+
+        <!-- About Oussama -->
+        <section class="editorial-band">
+          <div class="about-layout">
+            <div class="about-photo-wrap">
+              <img src="${asset(data.studio.aboutPhoto)}" alt="${cfg.brand.photographer} — ${cfg.brand.name}" loading="lazy" />
+            </div>
+            <div class="about-content">
+              <div class="editorial-eyebrow">${pack.home.aboutEyebrow}</div>
+              <h2 class="editorial-h2">${pack.home.aboutTitle}</h2>
+              <p class="about-lead">${pack.about.intro[0]} ${pack.about.intro[1]}</p>
+              <p class="about-p">${pack.about.intro[2]}</p>
+              <div class="cta-strip">
+                <a href="${url("/about")}" class="pill-btn pill-btn-dark">${pack.home.aboutCta}</a>
+                <a href="${WA.quickUrl(pack)}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="whatsapp_click" data-track-label="Home About">${pack.common.chatOnWhatsapp} &#8599;</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Photography Locations -->
+        <section class="editorial-band">
+          <div class="editorial-band-head">
+            <div>
+              <div class="editorial-eyebrow">${pack.nav.locations}</div>
+              <h2 class="editorial-h2">${pack.home.locationsTitle}</h2>
+              <p class="editorial-sub">${pack.home.locationsLead}</p>
+            </div>
+            <a href="${url("/locations")}" class="pill-btn">${pack.common.viewAllLocations}</a>
+          </div>
+          <div class="editorial-three-col">
+            ${content.LOCATIONS.slice(0, 6)
+              .map((loc) => {
+                const t = loc[contentLang];
+                return `
+                <a href="${url(`/locations/${loc.slug}`)}" class="media-tile">
+                  <div class="media-tile-img">
+                    <img src="${asset(loc.hero)}" alt="${t.name} — ${cfg.brand.name}" loading="lazy" />
+                  </div>
+                  <h3 class="editorial-h3">${t.name}</h3>
+                  <p class="media-tile-desc">${t.shortDesc}</p>
+                </a>`;
+              })
+              .join("")}
+          </div>
+        </section>
+
+        ${renderGoogleSection()}
+        ${renderAirbnbSection()}
+
+        <!-- Featured Journal -->
+        <section class="editorial-band">
+          <div class="editorial-band-head">
+            <div>
+              <div class="editorial-eyebrow">${pack.nav.journal}</div>
+              <h2 class="editorial-h2">${pack.home.journalTitle}</h2>
+              <p class="editorial-sub">${pack.home.journalLead}</p>
+            </div>
+            <a href="${url("/journal")}" class="pill-btn">${pack.common.readJournal}</a>
+          </div>
+          <div class="editorial-three-col">
+            ${featuredJournal
+              .map((art) => {
+                const t = art[contentLang];
+                return `
+                <a href="${url(`/journal/${art.slug}`)}" class="media-tile">
+                  <div class="media-tile-img">
+                    <img src="${asset(art.hero)}" alt="${t.title}" loading="lazy" />
+                  </div>
+                  <div class="media-tile-meta"><span>${art.category}</span><span>&middot;</span><span>${art.readTime} ${pack.common.minRead}</span></div>
+                  <h3 class="editorial-h3">${t.title}</h3>
+                  <p class="media-tile-desc">${t.excerpt}</p>
+                </a>`;
+              })
+              .join("")}
+          </div>
+        </section>
+
+        ${renderWhatsappCtaBand()}
+        ${renderFooter()}
+      </div>
     `;
+    appEl.appendChild(sheet);
+
+    const setExplore = (open) => {
+      body.classList.toggle("explore-open", open);
+      sheet.setAttribute("aria-hidden", open ? "false" : "true");
+      if (open) sheet.scrollTop = 0;
+    };
+
+    exploreBtn.addEventListener("click", () => setExplore(true));
+    sheet.querySelector("#close-explore-sheet").addEventListener("click", () => setExplore(false));
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && body.classList.contains("explore-open")) setExplore(false);
+    });
+    if (location.hash === "#explore") setExplore(true);
   }
-
-  function setMenuOpen(open) {
-    document.body.classList.toggle('menu-open', open);
-    document.body.classList.toggle('no-scroll', open);
-    menuTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-    menuTrigger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    menuOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
-  }
-
-  menuTrigger.addEventListener('click', () => {
-    setMenuOpen(!document.body.classList.contains('menu-open'));
-  });
-
-  menuOverlay.addEventListener('click', (e) => {
-    if (e.target.closest('a')) {
-      setMenuOpen(false);
-    }
-  });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
-      setMenuOpen(false);
-    }
-  });
-
-  backPill.addEventListener('click', () => {
-    if (window.history.length > 1 && previousHash && previousHash !== location.hash) {
-      window.history.back();
-    } else {
-      location.hash = '#/work';
-    }
-  });
 
   /* ------------------------------------------------------------------
-     WORK PAGE (Grid + Cursor-following Index + Category Filter)
+     WORK PAGE (Grid + Cursor-following Index — 14 Original Projects Preserved)
      ------------------------------------------------------------------ */
-  function hideIndexPreview() {
-    indexPreview.classList.remove('is-visible');
-  }
+  let workState = { category: "All", view: "grid" };
 
-  function renderWork() {
+  function renderWork(appEl) {
+    const indexPreview = document.getElementById("index-preview");
+    const indexPreviewImg = document.getElementById("index-preview-img");
+    const hidePreview = () => indexPreview && indexPreview.classList.remove("is-visible");
+
     const counts = { All: data.series.length };
     data.series.forEach((s) => {
       counts[s.category] = (counts[s.category] || 0) + 1;
     });
 
     const filtered =
-      workState.category === 'All'
+      workState.category === "All"
         ? data.series
         : data.series.filter((s) => s.category === workState.category);
 
@@ -98,139 +638,134 @@
       .filter((c) => counts[c])
       .map(
         (c) => `
-        <button type="button" class="filter-pill ${workState.category === c ? 'is-active' : ''}" data-cat="${c}">
+        <button type="button" class="filter-pill ${workState.category === c ? "is-active" : ""}" data-cat="${c}">
           ${c}<sup>${counts[c]}</sup>
         </button>`
       )
-      .join('');
+      .join("");
 
-    let bodyHtml = '';
-    if (workState.view === 'grid') {
-      bodyHtml = `
-        <div class="work-grid">
-          ${filtered
-            .map(
-              (s) => `
-            <a href="#/work/${s.slug}" class="work-card ${s.aspect === 'landscape' ? 'is-landscape' : 'is-portrait'}">
-              <div class="work-card-img-wrap">
-                <img src="${s.frames[0]}" alt="${s.title}" loading="lazy" />
-              </div>
-              <div class="work-card-caption">
-                <span class="work-card-name">${s.title}</span>
-                <span class="work-card-sub">${s.category}, ${s.year}</span>
-              </div>
-            </a>`
-            )
-            .join('')}
-        </div>`;
-    } else {
-      bodyHtml = `
-        <div class="work-index" id="work-index">
-          ${filtered
-            .map(
-              (s) => `
-            <a href="#/work/${s.slug}" class="index-row" data-cover="${s.frames[0]}" data-aspect="${s.aspect}">
-              <span class="index-title">${s.title}</span>
-              <span class="index-cell index-cat">${s.category}</span>
-              <span class="index-cell index-client">${s.client}</span>
-              <span class="index-cell index-year">${s.year}</span>
-            </a>`
-            )
-            .join('')}
-        </div>`;
-    }
+    const bodyHtml =
+      workState.view === "grid"
+        ? `<div class="work-grid">
+            ${filtered
+              .map(
+                (s) => `
+              <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
+                <div class="work-card-img-wrap">
+                  <img src="${asset(s.frames[0])}" alt="${s.title} — ${s.location}" loading="lazy" />
+                </div>
+                <div class="work-card-caption">
+                  <span class="work-card-name">${s.title}</span>
+                  <span class="work-card-sub">${s.category}, ${s.year}</span>
+                </div>
+              </a>`
+              )
+              .join("")}
+          </div>`
+        : `<div class="work-index" id="work-index">
+            ${filtered
+              .map(
+                (s) => `
+              <a href="${url(`/work/${s.slug}`)}" class="index-row" data-cover="${asset(s.frames[0])}" data-aspect="${s.aspect}">
+                <span class="index-title">${s.title}</span>
+                <span class="index-cell index-cat">${s.category}</span>
+                <span class="index-cell index-client">${s.client}</span>
+                <span class="index-cell index-year">${s.year}</span>
+              </a>`
+              )
+              .join("")}
+          </div>`;
 
     appEl.innerHTML = `
       <section class="sub-container">
-        <h1 class="display-title">Work</h1>
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.nav.work }])}
+        <h1 class="display-title">${pack.work.title}</h1>
         <div class="work-toolbar">
-          <div class="filter-pills" role="group" aria-label="Filter work by category">
-            ${pillsHtml}
-          </div>
-          <div class="view-toggle" role="group" aria-label="Switch work layout">
-            <button type="button" class="toggle-pill ${workState.view === 'grid' ? 'is-active' : ''}" data-view="grid">Grid</button>
-            <button type="button" class="toggle-pill ${workState.view === 'index' ? 'is-active' : ''}" data-view="index">Index</button>
+          <div class="filter-pills" role="group" aria-label="Filter work by category">${pillsHtml}</div>
+          <div class="view-toggle" role="group" aria-label="Switch layout">
+            <button type="button" class="toggle-pill ${workState.view === "grid" ? "is-active" : ""}" data-view="grid">${pack.work.grid}</button>
+            <button type="button" class="toggle-pill ${workState.view === "index" ? "is-active" : ""}" data-view="index">${pack.work.index}</button>
           </div>
         </div>
         ${bodyHtml}
+        ${renderWhatsappCtaBand()}
+        ${renderFooter()}
       </section>
     `;
 
-    appEl.querySelectorAll('.filter-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    appEl.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
         workState.category = btn.dataset.cat;
-        hideIndexPreview();
-        renderWork();
+        hidePreview();
+        renderWork(appEl);
       });
     });
 
-    appEl.querySelectorAll('.toggle-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    appEl.querySelectorAll(".toggle-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
         workState.view = btn.dataset.view;
-        hideIndexPreview();
-        renderWork();
+        hidePreview();
+        renderWork(appEl);
       });
     });
 
-    // Cursor-following cover preview on Index rows
-    const indexEl = document.getElementById('work-index');
-    if (indexEl) {
-      let px = 0;
-      let py = 0;
-
+    const indexEl = document.getElementById("work-index");
+    if (indexEl && indexPreview && indexPreviewImg) {
       const positionPreview = (e) => {
         const w = indexPreview.offsetWidth || 240;
         const h = indexPreview.offsetHeight || 300;
-        const margin = 24;
-        px = e.clientX + margin;
-        py = e.clientY - h * 0.45;
-        if (px + w > window.innerWidth - 16) {
-          px = e.clientX - w - margin;
-        }
+        let px = e.clientX + 24;
+        let py = e.clientY - h * 0.45;
+        if (px + w > window.innerWidth - 16) px = e.clientX - w - 24;
         py = Math.max(16, Math.min(window.innerHeight - h - 16, py));
         indexPreview.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1)`;
       };
 
-      indexEl.querySelectorAll('.index-row').forEach((row) => {
-        row.addEventListener('mouseenter', (e) => {
+      indexEl.querySelectorAll(".index-row").forEach((row) => {
+        row.addEventListener("mouseenter", (e) => {
           indexPreviewImg.src = row.dataset.cover;
-          indexPreview.style.aspectRatio = row.dataset.aspect === 'landscape' ? '3 / 2' : '4 / 5';
-          indexPreview.style.width = row.dataset.aspect === 'landscape' ? '290px' : '235px';
+          indexPreview.style.aspectRatio = row.dataset.aspect === "landscape" ? "3 / 2" : "4 / 5";
+          indexPreview.style.width = row.dataset.aspect === "landscape" ? "290px" : "235px";
           positionPreview(e);
-          indexPreview.classList.add('is-visible');
+          indexPreview.classList.add("is-visible");
         });
-        row.addEventListener('mousemove', positionPreview);
-        row.addEventListener('mouseleave', hideIndexPreview);
+        row.addEventListener("mousemove", positionPreview);
+        row.addEventListener("mouseleave", hidePreview);
       });
     }
   }
 
   /* ------------------------------------------------------------------
-     SERIES DETAIL PAGE
+     SERIES DETAIL PAGE (All 14 Original Projects)
      ------------------------------------------------------------------ */
-  function renderSeries(slug) {
+  function renderSeries(appEl, slug) {
     const idx = data.series.findIndex((s) => s.slug === slug);
-    if (idx < 0) {
-      render404();
-      return;
-    }
+    if (idx < 0) return render404(appEl);
     const series = data.series[idx];
     const nextSeries = data.series[(idx + 1) % data.series.length];
-
-    document.title = `${series.title} — ${data.studio.name}`;
+    if (Track) Track.event("portfolio_view", { series_slug: series.slug });
 
     appEl.innerHTML = `
       <article class="sub-container">
+        ${renderBreadcrumbs([
+          { label: pack.nav.wall, href: url("/") },
+          { label: pack.nav.work, href: url("/work") },
+          { label: series.title }
+        ])}
         <header class="series-header">
           <h1 class="display-title series-title">${series.title}</h1>
           <div class="series-details">
             <dl class="series-meta-grid">
-              <dt class="series-meta-key">Type</dt><dd class="series-meta-val" style="margin:0">${series.category}</dd>
-              <dt class="series-meta-key">Client</dt><dd class="series-meta-val" style="margin:0">${series.client}</dd>
-              <dt class="series-meta-key">Year</dt><dd class="series-meta-val" style="margin:0">${series.year}</dd>
-              <dt class="series-meta-key">Location</dt><dd class="series-meta-val" style="margin:0">${series.location}</dd>
+              <dt class="series-meta-key">${pack.work.type}</dt><dd class="series-meta-val" style="margin:0">${series.category}</dd>
+              <dt class="series-meta-key">${pack.work.client}</dt><dd class="series-meta-val" style="margin:0">${series.client}</dd>
+              <dt class="series-meta-key">${pack.work.year}</dt><dd class="series-meta-val" style="margin:0">${series.year}</dd>
+              <dt class="series-meta-key">${pack.work.location}</dt><dd class="series-meta-val" style="margin:0">${series.location}</dd>
             </dl>
             <p class="series-note">${series.note}</p>
+            <div class="cta-strip">
+              <a href="${url("/book-a-shoot", `service=${encodeURIComponent(series.category)}`)}" class="pill-btn pill-btn-dark">${pack.work.bookSimilar}</a>
+              <a href="${WA.quickUrl(pack, `Reference series: ${series.title} (${series.location})`)}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="whatsapp_click" data-track-label="Series ${series.slug}">${pack.common.chatOnWhatsapp} &#8599;</a>
+            </div>
           </div>
         </header>
 
@@ -239,347 +774,852 @@
             .map(
               (src, fIdx) => `
             <button type="button" class="series-frame-btn" data-frame="${fIdx}" aria-label="Open frame ${fIdx + 1} full screen">
-              <img src="${src}" alt="${series.title} — frame ${fIdx + 1}" loading="${fIdx === 0 ? 'eager' : 'lazy'}" />
+              <img src="${asset(src)}" alt="${series.title} — ${series.location} frame ${fIdx + 1}" loading="${fIdx === 0 ? "eager" : "lazy"}" />
             </button>`
             )
-            .join('')}
+            .join("")}
         </div>
 
         <footer class="series-footer">
           <div>
-            <div class="series-next-label">Next series</div>
-            <a href="#/work/${nextSeries.slug}" class="series-next-link">${nextSeries.title} &rarr;</a>
+            <div class="series-next-label">${pack.common.nextSeries}</div>
+            <a href="${url(`/work/${nextSeries.slug}`)}" class="series-next-link">${nextSeries.title} ${pack.dir === "rtl" ? "&larr;" : "&rarr;"}</a>
           </div>
-          <a href="#/book?service=${encodeURIComponent(series.category)}" class="pill-btn">Book a ${series.category.toLowerCase()} shoot</a>
+          <a href="${url("/book-a-shoot", `service=${encodeURIComponent(series.category)}`)}" class="pill-btn">${pack.common.requestQuote}</a>
         </footer>
+        ${renderFooter()}
       </article>
     `;
 
-    appEl.querySelectorAll('.series-frame-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    appEl.querySelectorAll(".series-frame-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
         window.Viewer.open(idx, Number(btn.dataset.frame), btn.getBoundingClientRect());
       });
     });
   }
 
   /* ------------------------------------------------------------------
-     SERVICES PAGE
+     SERVICES INDEX & DEDICATED SERVICE SEO LANDING PAGES (9 Services)
      ------------------------------------------------------------------ */
-  function renderServices() {
+  function bindFaqAccordions(scope) {
+    scope.querySelectorAll(".faq-q").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = btn.closest(".faq-item");
+        const opening = !item.classList.contains("is-open");
+        item.classList.toggle("is-open", opening);
+        btn.setAttribute("aria-expanded", opening ? "true" : "false");
+      });
+    });
+  }
+
+  function renderServicesIndex(appEl) {
     appEl.innerHTML = `
       <section class="sub-container">
-        <h1 class="display-title">Services</h1>
-        <p class="lead-copy">
-          Prices are listed so you can plan before you get in touch. Every image includes retouching and use on your own profiles and company site.
-        </p>
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.nav.services }])}
+        <h1 class="display-title">${pack.servicesPage.title}</h1>
+        <p class="lead-copy">${pack.servicesPage.lead}</p>
 
-        <div class="services-table">
-          ${data.services
-            .map(
-              (s) => `
-            <div class="service-row">
-              <div class="service-name">${s.name}</div>
-              <div class="service-price-wrap">
-                <span class="service-price">${s.price}</span>
-                <span class="service-unit">${s.unit}</span>
-              </div>
-              <p class="service-desc">${s.description}</p>
-              <div>
-                <a href="#/book?service=${encodeURIComponent(s.name)}" class="pill-btn">Book this</a>
-              </div>
-            </div>`
-            )
-            .join('')}
+        <div class="editorial-list-table" style="margin-top:56px;">
+          ${content.SERVICES.map((s) => {
+            const loc = s[contentLang];
+            return `
+              <div class="editorial-list-row">
+                <div>
+                  <a href="${url(`/services/${s.slug}`)}" class="editorial-row-title">${loc.name}</a>
+                  <div style="font-size:12.5px;color:var(--ink-muted);margin-top:6px;">${pack.common.customQuotation}</div>
+                </div>
+                <p class="editorial-row-desc">${loc.shortDesc}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <a href="${url(`/services/${s.slug}`)}" class="pill-btn">${pack.common.readArticle}</a>
+                  <a href="${url("/book-a-shoot", `service=${encodeURIComponent(s.bookingLabel[contentLang] || loc.name)}`)}" class="pill-btn pill-btn-dark" style="height:40px;font-size:13.5px;padding:0 18px;">${pack.common.requestQuoteShort}</a>
+                </div>
+              </div>`;
+          }).join("")}
         </div>
 
         <section class="process-section">
-          <h2 class="section-heading">How a shoot works</h2>
+          <h2 class="section-heading">${pack.servicesPage.howTitle}</h2>
           <div class="process-grid">
-            ${data.processSteps
+            ${pack.servicesPage.steps
               .map(
-                (step) => `
+                (st) => `
               <div class="process-card">
-                <div class="process-num-row">
-                  <span class="process-num">${step.number}</span>
-                  <span class="process-rule" aria-hidden="true"></span>
-                </div>
-                <h3 class="process-title">${step.title}</h3>
-                <p class="process-body">${step.body}</p>
+                <div class="process-num-row"><span class="process-num">${st.number}</span><span class="process-rule" aria-hidden="true"></span></div>
+                <h3 class="process-title">${st.title}</h3>
+                <p class="process-body">${st.body}</p>
               </div>`
               )
-              .join('')}
+              .join("")}
           </div>
         </section>
 
         <section class="faq-section">
-          <h2 class="section-heading">Common questions</h2>
+          <h2 class="section-heading">${pack.servicesPage.faqTitle}</h2>
           <div class="faq-list">
-            ${data.faqs
+            ${pack.servicesPage.faqs
               .map(
-                (item, i) => `
-              <div class="faq-item ${i === 0 ? 'is-open' : ''}">
-                <button type="button" class="faq-q" aria-expanded="${i === 0 ? 'true' : 'false'}">
-                  <span>${item.q}</span>
-                  <span class="faq-plus" aria-hidden="true">+</span>
+                (f, i) => `
+              <div class="faq-item ${i === 0 ? "is-open" : ""}">
+                <button type="button" class="faq-q" aria-expanded="${i === 0 ? "true" : "false"}">
+                  <span>${f.q}</span><span class="faq-plus" aria-hidden="true">+</span>
                 </button>
-                <div class="faq-a">${item.a}</div>
+                <div class="faq-a">${f.a}</div>
               </div>`
               )
-              .join('')}
+              .join("")}
           </div>
         </section>
+
+        ${renderWhatsappCtaBand()}
+        ${renderFooter()}
+      </section>
+    `;
+    bindFaqAccordions(appEl);
+  }
+
+  function renderServiceDetail(appEl, slug) {
+    const svc = content.SERVICES.find((s) => s.slug === slug);
+    if (!svc) return render404(appEl);
+    const t = svc[contentLang];
+    if (Track) Track.event("service_view", { service_slug: slug });
+
+    const relSeries = svc.relatedSeries.map((sl) => data.series.find((x) => x.slug === sl)).filter(Boolean);
+    const relLocs = svc.suitableLocations.map((sl) => content.LOCATIONS.find((x) => x.slug === sl)).filter(Boolean);
+    const bookingName = svc.bookingLabel[contentLang] || t.name;
+
+    appEl.innerHTML = `
+      <article class="sub-container">
+        ${renderBreadcrumbs([
+          { label: pack.nav.wall, href: url("/") },
+          { label: pack.nav.services, href: url("/services") },
+          { label: t.name }
+        ])}
+        <h1 class="display-title">${t.name}</h1>
+        <p class="lead-copy" style="max-width:660px;">${t.lead}</p>
+        <div class="cta-strip">
+          <a href="${url("/book-a-shoot", `service=${encodeURIComponent(bookingName)}`)}" class="pill-btn pill-btn-dark">${pack.common.requestQuote}</a>
+          <a href="${WA.quickUrl(pack, `${pack.booking.waLabels.service}: ${bookingName}`)}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="whatsapp_click" data-track-label="Service ${slug}">${pack.common.chatOnWhatsapp} &#8599;</a>
+        </div>
+
+        <div class="detail-hero">
+          <img src="${asset(svc.hero)}" alt="${t.name} in Marrakech, Morocco" />
+        </div>
+
+        <section class="editorial-band" style="border-top:none;padding-top:0;">
+          <div class="editorial-two-col">
+            <div>
+              <h2 class="editorial-h2">${pack.servicesPage.includedTitle}</h2>
+              <p class="editorial-sub">${pack.common.customQuotationNote}</p>
+            </div>
+            <ul class="editorial-bullets">
+              ${t.included.map((item) => `<li>${item}</li>`).join("")}
+            </ul>
+          </div>
+        </section>
+
+        ${
+          relSeries.length
+            ? `<section class="editorial-band">
+                <h2 class="section-heading">${pack.servicesPage.portfolioTitle}</h2>
+                <div class="work-grid">
+                  ${relSeries
+                    .map(
+                      (s) => `
+                    <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
+                      <div class="work-card-img-wrap"><img src="${asset(s.frames[0])}" alt="${s.title}" loading="lazy" /></div>
+                      <div class="work-card-caption"><span class="work-card-name">${s.title}</span><span class="work-card-sub">${s.location}</span></div>
+                    </a>`
+                    )
+                    .join("")}
+                </div>
+              </section>`
+            : ""
+        }
+
+        <section class="editorial-band">
+          <h2 class="section-heading">${pack.servicesPage.locationsTitle}</h2>
+          <div class="editorial-three-col">
+            ${relLocs
+              .map(
+                (loc) => `
+              <a href="${url(`/locations/${loc.slug}`)}" class="media-tile">
+                <div class="media-tile-img"><img src="${asset(loc.hero)}" alt="${loc[contentLang].name}" loading="lazy" /></div>
+                <h3 class="editorial-h3">${loc[contentLang].name}</h3>
+                <p class="media-tile-desc">${loc[contentLang].shortDesc}</p>
+              </a>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <section class="editorial-band">
+          <h2 class="section-heading">${pack.servicesPage.faqTitle}</h2>
+          <div class="faq-list">
+            ${t.faqs
+              .map(
+                (f, i) => `
+              <div class="faq-item ${i === 0 ? "is-open" : ""}">
+                <button type="button" class="faq-q" aria-expanded="${i === 0 ? "true" : "false"}">
+                  <span>${f.q}</span><span class="faq-plus" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-a">${f.a}</div>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        ${renderWhatsappCtaBand(`${pack.booking.waLabels.service}: ${bookingName}`)}
+        ${renderFooter()}
+      </article>
+    `;
+    bindFaqAccordions(appEl);
+  }
+
+  /* ------------------------------------------------------------------
+     LOCATIONS INDEX & 7 LOCAL SEO LANDING PAGES
+     ------------------------------------------------------------------ */
+  function renderLocationsIndex(appEl) {
+    appEl.innerHTML = `
+      <section class="sub-container">
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.nav.locations }])}
+        <h1 class="display-title">${pack.locationsPage.title}</h1>
+        <p class="lead-copy">${pack.locationsPage.lead}</p>
+
+        <div class="editorial-three-col" style="margin-top:56px;">
+          ${content.LOCATIONS.map((loc) => {
+            const t = loc[contentLang];
+            return `
+              <a href="${url(`/locations/${loc.slug}`)}" class="media-tile">
+                <div class="media-tile-img is-tall">
+                  <img src="${asset(loc.hero)}" alt="${t.name} photography in Morocco" loading="lazy" />
+                </div>
+                <h2 class="editorial-h3">${t.name}</h2>
+                <p class="media-tile-desc">${t.shortDesc}</p>
+              </a>`;
+          }).join("")}
+        </div>
+
+        ${renderWhatsappCtaBand()}
+        ${renderFooter()}
+      </section>
+    `;
+  }
+
+  function renderLocationDetail(appEl, slug) {
+    const loc = content.LOCATIONS.find((l) => l.slug === slug);
+    if (!loc) return render404(appEl);
+    const t = loc[contentLang];
+    if (Track) Track.event("location_view", { location_slug: slug });
+
+    const relSvcs = loc.relatedServices.map((sl) => content.SERVICES.find((x) => x.slug === sl)).filter(Boolean);
+    const relSeries = loc.relatedSeries.map((sl) => data.series.find((x) => x.slug === sl)).filter(Boolean);
+    const locBooking = loc.bookingLabel[contentLang] || t.name;
+
+    appEl.innerHTML = `
+      <article class="sub-container">
+        ${renderBreadcrumbs([
+          { label: pack.nav.wall, href: url("/") },
+          { label: pack.nav.locations, href: url("/locations") },
+          { label: t.name }
+        ])}
+        <h1 class="display-title">${t.name}</h1>
+        <p class="lead-copy" style="max-width:680px;">${t.description}</p>
+        <div class="cta-strip">
+          <a href="${url("/book-a-shoot", `location=${encodeURIComponent(locBooking)}`)}" class="pill-btn pill-btn-dark">${pack.common.requestQuote}</a>
+          <a href="${WA.quickUrl(pack, `${pack.booking.waLabels.location}: ${locBooking}`)}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="whatsapp_click" data-track-label="Location ${slug}">${pack.common.chatOnWhatsapp} &#8599;</a>
+        </div>
+
+        <div class="detail-hero">
+          <img src="${asset(loc.hero)}" alt="${t.name} — ${cfg.brand.name}" />
+        </div>
+
+        <section class="editorial-band" style="border-top:none;padding-top:0;">
+          <div class="editorial-two-col">
+            <div>
+              <h2 class="editorial-h3" style="margin-bottom:18px;">${pack.locationsPage.opportunitiesTitle}</h2>
+              <ul class="editorial-bullets">${t.opportunities.map((o) => `<li>${o}</li>`).join("")}</ul>
+            </div>
+            <div>
+              <h2 class="editorial-h3" style="margin-bottom:18px;">${pack.locationsPage.visitorInfoTitle}</h2>
+              <ul class="editorial-bullets">${t.visitorInfo.map((v) => `<li>${v}</li>`).join("")}</ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="editorial-band">
+          <h2 class="section-heading">${pack.locationsPage.relatedServicesTitle}</h2>
+          <div class="editorial-list-table">
+            ${relSvcs
+              .map(
+                (s) => `
+              <div class="editorial-list-row">
+                <a href="${url(`/services/${s.slug}`)}" class="editorial-row-title">${s[contentLang].name}</a>
+                <p class="editorial-row-desc">${s[contentLang].shortDesc}</p>
+                <a href="${url("/book-a-shoot", `service=${encodeURIComponent(s.bookingLabel[contentLang] || s[contentLang].name)}&location=${encodeURIComponent(locBooking)}`)}" class="pill-btn">${pack.common.requestQuoteShort}</a>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        ${
+          relSeries.length
+            ? `<section class="editorial-band">
+                <h2 class="section-heading">${pack.locationsPage.portfolioTitle}</h2>
+                <div class="work-grid">
+                  ${relSeries
+                    .map(
+                      (s) => `
+                    <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
+                      <div class="work-card-img-wrap"><img src="${asset(s.frames[0])}" alt="${s.title}" loading="lazy" /></div>
+                      <div class="work-card-caption"><span class="work-card-name">${s.title}</span><span class="work-card-sub">${s.category}, ${s.year}</span></div>
+                    </a>`
+                    )
+                    .join("")}
+                </div>
+              </section>`
+            : ""
+        }
+
+        ${
+          t.faqs && t.faqs.length
+            ? `<section class="editorial-band">
+                <h2 class="section-heading">${pack.locationsPage.faqTitle}</h2>
+                <div class="faq-list">
+                  ${t.faqs
+                    .map(
+                      (f, i) => `
+                    <div class="faq-item ${i === 0 ? "is-open" : ""}">
+                      <button type="button" class="faq-q" aria-expanded="${i === 0 ? "true" : "false"}">
+                        <span>${f.q}</span><span class="faq-plus" aria-hidden="true">+</span>
+                      </button>
+                      <div class="faq-a">${f.a}</div>
+                    </div>`
+                    )
+                    .join("")}
+                </div>
+              </section>`
+            : ""
+        }
+
+        ${renderWhatsappCtaBand(`${pack.booking.waLabels.location}: ${locBooking}`)}
+        ${renderFooter()}
+      </article>
+    `;
+    bindFaqAccordions(appEl);
+  }
+
+  /* ------------------------------------------------------------------
+     ABOUT ME PAGE — OUSSAMA ("BEHIND THE CAMERA")
+     ------------------------------------------------------------------ */
+  function renderAbout(appEl) {
+    const a = pack.about;
+    appEl.innerHTML = `
+      <article class="sub-container">
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.nav.about }])}
+        <div class="about-layout">
+          <div class="about-photo-wrap">
+            <img src="${asset(data.studio.aboutPhoto)}" alt="${cfg.brand.photographer} — ${cfg.brand.name}" />
+          </div>
+          <div class="about-content">
+            <div class="editorial-eyebrow">${a.eyebrow}</div>
+            <h1 class="display-title">${a.title}</h1>
+            <p class="about-lead">${a.intro[0]}</p>
+            ${a.intro.slice(1).map((p) => `<p class="about-p">${p}</p>`).join("")}
+
+            <div class="cta-strip" style="margin-top:34px;">
+              <a href="${url("/book-a-shoot")}" class="pill-btn pill-btn-dark">${pack.common.requestQuote}</a>
+              <a href="${WA.quickUrl(pack)}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="whatsapp_click" data-track-label="About Top">${pack.common.chatOnWhatsapp} &#8599;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Philosophy & Behind the scenes imagery -->
+        <section class="editorial-band">
+          <div class="editorial-two-col">
+            <div>
+              <h2 class="editorial-h2">${a.philosophyTitle}</h2>
+              <p class="editorial-sub">${a.philosophyText}</p>
+            </div>
+            <div class="editorial-two-col" style="gap:20px;">
+              <div class="media-tile-img is-tall"><img src="${asset("photos/editorial/agafay-dusk/01.jpg")}" alt="Marrakech and Agafay light" loading="lazy" /></div>
+              <div class="media-tile-img is-tall"><img src="${asset("photos/interiors/riad-dar-el-bacha/02.jpg")}" alt="Marrakech Medina courtyard light" loading="lazy" /></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Creative Approach -->
+        <section class="editorial-band">
+          <h2 class="section-heading">${a.approachTitle}</h2>
+          <div class="editorial-three-col">
+            ${a.approachItems
+              .map(
+                (item, i) => `
+              <div>
+                <div class="process-num-row"><span class="process-num">${i + 1}</span><span class="process-rule" aria-hidden="true"></span></div>
+                <h3 class="process-title">${item.title}</h3>
+                <p class="process-body">${item.body}</p>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- How shoots are organized + What clients can expect -->
+        <section class="editorial-band">
+          <div class="editorial-two-col">
+            <div>
+              <h2 class="editorial-h2">${a.expectTitle}</h2>
+              <p class="editorial-sub">${pack.common.customQuotationNote}</p>
+            </div>
+            <ul class="editorial-bullets">
+              ${a.expectItems.map((it) => `<li>${it}</li>`).join("")}
+            </ul>
+          </div>
+        </section>
+
+        ${renderGoogleSection()}
+        ${renderAirbnbSection()}
+        ${renderWhatsappCtaBand()}
+        ${renderFooter()}
+      </article>
+    `;
+  }
+
+  /* ------------------------------------------------------------------
+     JOURNAL INDEX & 10 DEDICATED SEO ARTICLES
+     ------------------------------------------------------------------ */
+  let journalCat = "All";
+
+  function renderJournalIndex(appEl) {
+    const cats = ["All", ...new Set(journal.map((j) => j.category))];
+    const list = journalCat === "All" ? journal : journal.filter((j) => j.category === journalCat);
+
+    appEl.innerHTML = `
+      <section class="sub-container">
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.nav.journal }])}
+        <h1 class="display-title">${pack.journalPage.title}</h1>
+        <p class="lead-copy">${pack.journalPage.lead}</p>
+
+        <div class="work-toolbar">
+          <div class="filter-pills">
+            ${cats
+              .map(
+                (c) => `
+              <button type="button" class="filter-pill ${journalCat === c ? "is-active" : ""}" data-jcat="${c}">
+                ${c === "All" ? pack.journalPage.allCategories : c}
+              </button>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="editorial-three-col">
+          ${list
+            .map((art) => {
+              const t = art[contentLang];
+              return `
+              <a href="${url(`/journal/${art.slug}`)}" class="media-tile">
+                <div class="media-tile-img">
+                  <img src="${asset(art.hero)}" alt="${t.title}" loading="lazy" />
+                </div>
+                <div class="media-tile-meta"><span>${art.category}</span><span>&middot;</span><span>${art.readTime} ${pack.common.minRead}</span></div>
+                <h2 class="editorial-h3">${t.title}</h2>
+                <p class="media-tile-desc">${t.excerpt}</p>
+              </a>`;
+            })
+            .join("")}
+        </div>
+
+        ${renderWhatsappCtaBand()}
+        ${renderFooter()}
       </section>
     `;
 
-    appEl.querySelectorAll('.faq-q').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const item = btn.closest('.faq-item');
-        const opening = !item.classList.contains('is-open');
-        item.classList.toggle('is-open', opening);
-        btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    appEl.querySelectorAll("[data-jcat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        journalCat = btn.dataset.jcat;
+        renderJournalIndex(appEl);
       });
     });
   }
 
-  /* ------------------------------------------------------------------
-     BOOK PAGE (3-field minimal inquiry form + carried shoot type)
-     ------------------------------------------------------------------ */
-  function renderBook(queryStr) {
-    const params = new URLSearchParams(queryStr || '');
-    let selectedService = params.get('service') || '';
+  function renderJournalArticle(appEl, slug) {
+    const art = journal.find((j) => j.slug === slug);
+    if (!art) return render404(appEl);
+    const t = art[contentLang];
+    if (Track) Track.event("journal_view", { article_slug: slug });
 
-    const prefillAbout = selectedService
-      ? `Interested in: ${selectedService}\nPreferred dates / location in Marrakech: `
-      : '';
+    const relSvcs = art.relatedServices.map((sl) => content.SERVICES.find((x) => x.slug === sl)).filter(Boolean);
+    const relLocs = art.relatedLocations.map((sl) => content.LOCATIONS.find((x) => x.slug === sl)).filter(Boolean);
+    const more = journal.filter((j) => j.slug !== slug).slice(0, 3);
+
+    appEl.innerHTML = `
+      <article class="sub-container">
+        ${renderBreadcrumbs([
+          { label: pack.nav.wall, href: url("/") },
+          { label: pack.nav.journal, href: url("/journal") },
+          { label: t.title }
+        ])}
+        <div class="editorial-eyebrow">${art.category} &middot; ${art.readTime} ${pack.common.minRead}</div>
+        <h1 class="display-title" style="font-size:clamp(42px,6.8vw,96px);">${t.title}</h1>
+        <p class="lead-copy" style="max-width:680px;">${t.excerpt}</p>
+
+        <div class="detail-hero">
+          <img src="${asset(art.hero)}" alt="${t.title}" />
+        </div>
+
+        <div class="article-body">
+          ${t.sections.map((s) => `<h2>${s.h}</h2><p>${s.p}</p>`).join("")}
+        </div>
+
+        <section class="editorial-band">
+          <div class="editorial-two-col">
+            <div>
+              <div class="editorial-eyebrow">${pack.journalPage.relatedServices}</div>
+              <div class="cta-strip" style="margin-top:8px;">
+                ${relSvcs.map((s) => `<a href="${url(`/services/${s.slug}`)}" class="pill-btn">${s[contentLang].name}</a>`).join("")}
+              </div>
+            </div>
+            <div>
+              <div class="editorial-eyebrow">${pack.journalPage.relatedLocations}</div>
+              <div class="cta-strip" style="margin-top:8px;">
+                ${relLocs.map((l) => `<a href="${url(`/locations/${l.slug}`)}" class="pill-btn">${l[contentLang].name}</a>`).join("")}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        ${renderWhatsappCtaBand(`Guide: ${t.title}`)}
+
+        <section class="editorial-band">
+          <h2 class="section-heading">${pack.journalPage.moreArticles}</h2>
+          <div class="editorial-three-col">
+            ${more
+              .map(
+                (m) => `
+              <a href="${url(`/journal/${m.slug}`)}" class="media-tile">
+                <div class="media-tile-img"><img src="${asset(m.hero)}" alt="${m[contentLang].title}" loading="lazy" /></div>
+                <h3 class="editorial-h3">${m[contentLang].title}</h3>
+                <p class="media-tile-desc">${m[contentLang].excerpt}</p>
+              </a>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        ${renderFooter()}
+      </article>
+    `;
+  }
+
+  /* ------------------------------------------------------------------
+     BOOK A SHOOT — INTERACTIVE WHATSAPP CUSTOM QUOTATION SYSTEM
+     ------------------------------------------------------------------ */
+  function renderBook(appEl) {
+    const b = pack.booking;
+    const params = new URLSearchParams(location.search || "");
+    const preService = params.get("service") || "";
+    const preLocation = params.get("location") || "";
+
+    const matchOption = (options, needle) => {
+      if (!needle) return "";
+      const low = needle.toLowerCase();
+      return options.find((o) => o.toLowerCase().includes(low) || low.includes(o.toLowerCase())) || "";
+    };
+
+    const initService = matchOption(b.serviceOptions, preService) || b.serviceOptions[0];
+    const initLocation = matchOption(b.locationOptions, preLocation) || b.locationOptions[0];
 
     appEl.innerHTML = `
       <section class="sub-container">
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.nav.book }])}
         <div class="book-layout">
           <div class="book-intro">
-            <h1 class="display-title book-title">Book a<br />shoot</h1>
-            <p class="lead-copy">
-              Share a few details and we’ll reply within one business day with available dates and a quote.
-            </p>
+            <h1 class="display-title book-title">${b.title.replace("\n", "<br />")}</h1>
+            <p class="lead-copy">${b.lead}</p>
+
             <ol class="book-steps">
-              <li><span class="book-step-num">1</span><span>We reply within one business day with dates and a quote.</span></li>
-              <li><span class="book-step-num">2</span><span>We plan the shoot on a short call.</span></li>
-              <li><span class="book-step-num">3</span><span>You get a one-page prep note before the day.</span></li>
+              ${b.steps.map((s, i) => `<li><span class="book-step-num">${i + 1}</span><span>${s}</span></li>`).join("")}
             </ol>
 
-            <div class="book-direct-label">Prefer email or a call?</div>
+            <div class="book-direct-label">${b.directLabel}</div>
             <div class="book-direct-links">
-              <a href="mailto:${data.studio.email}" class="text-link">${data.studio.email}</a>
-              <a href="tel:${data.studio.phone.replace(/\s+/g, '')}" class="text-link">${data.studio.phone}</a>
+              <a href="${WA.quickUrl(pack)}" target="_blank" rel="noopener noreferrer" class="text-link" data-track="whatsapp_click" data-track-label="Book Sidebar">WhatsApp: ${cfg.contact.whatsappDisplay}</a>
+              <a href="mailto:${cfg.contact.email}" class="text-link">${cfg.contact.email}</a>
+              <span style="font-size:13.5px;color:var(--ink-muted);">${cfg.brand.serviceArea}</span>
             </div>
-            <a href="${data.studio.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn">${data.studio.instagramLabel} &#8599;</a>
+            <div class="cta-strip" style="margin-top:14px;">
+              <a href="${cfg.contact.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="instagram_click">Instagram &#8599;</a>
+              ${cfg.integrations.googleBusinessUrl ? `<a href="${cfg.integrations.googleBusinessUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="google_business_click">Google Business &#8599;</a>` : ""}
+            </div>
           </div>
 
-          <div class="book-form-col" id="book-form-col">
-            ${
-              selectedService
-                ? `<div class="book-service-chip" id="book-service-chip">
-                    <span>Shoot type: <strong>${selectedService}</strong></span>
-                    <button type="button" class="book-service-clear" id="book-service-clear" aria-label="Clear shoot type">&times;</button>
-                  </div>`
-                : ''
-            }
-            <form class="book-form" id="book-form" novalidate>
-              <div class="field-group">
-                <label class="field-label" for="book-name">Your name</label>
-                <input class="field-input" id="book-name" name="name" type="text" required autocomplete="name" />
+          <div class="book-form-col">
+            <form class="book-form" id="wa-quote-form" novalidate>
+              <div class="form-two-col">
+                <div class="field-group">
+                  <label class="field-label" for="q-service">${b.fields.service}</label>
+                  <select class="field-select" id="q-service" name="service" required>
+                    ${b.serviceOptions.map((o) => `<option value="${o}" ${o === initService ? "selected" : ""}>${o}</option>`).join("")}
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="q-location">${b.fields.location}</label>
+                  <select class="field-select" id="q-location" name="location" required>
+                    ${b.locationOptions.map((o) => `<option value="${o}" ${o === initLocation ? "selected" : ""}>${o}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-two-col">
+                <div class="field-group">
+                  <label class="field-label" for="q-date">${b.fields.date}</label>
+                  <input class="field-input" id="q-date" name="date" type="date" />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="q-participants">${b.fields.participants}</label>
+                  <input class="field-input" id="q-participants" name="participants" type="text" inputmode="numeric" placeholder="${b.placeholders.participants}" />
+                </div>
+              </div>
+
+              <div class="form-two-col">
+                <div class="field-group">
+                  <label class="field-label" for="q-duration">${b.fields.duration}</label>
+                  <select class="field-select" id="q-duration" name="duration">
+                    ${b.durations.map((d) => `<option value="${d}">${d}</option>`).join("")}
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="q-country">${b.fields.country}</label>
+                  <input class="field-input" id="q-country" name="country" type="text" placeholder="${b.placeholders.country}" autocomplete="country-name" />
+                </div>
+              </div>
+
+              <div class="form-two-col">
+                <div class="field-group">
+                  <label class="field-label" for="q-name">${b.fields.name}</label>
+                  <input class="field-input" id="q-name" name="name" type="text" placeholder="${b.placeholders.name}" autocomplete="name" />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="q-req">${b.fields.requirements}</label>
+                  <input class="field-input" id="q-req" name="requirements" type="text" placeholder="${b.placeholders.requirements}" />
+                </div>
               </div>
 
               <div class="field-group">
-                <label class="field-label" for="book-email">Email</label>
-                <input class="field-input" id="book-email" name="email" type="email" required autocomplete="email" />
+                <label class="field-label" for="q-message">${b.fields.message}</label>
+                <textarea class="field-textarea" id="q-message" name="message" style="min-height:110px;" placeholder="${b.placeholders.message}"></textarea>
               </div>
 
-              <div class="field-group">
-                <label class="field-label" for="book-about">About the shoot</label>
-                <textarea class="field-textarea" id="book-about" name="about" required placeholder="What you’re planning, when, and where.">${prefillAbout}</textarea>
+              <div>
+                <div class="wa-preview-label">${b.previewLabel}</div>
+                <div class="wa-preview-box" id="wa-preview-box"></div>
               </div>
+
+              <div class="form-error" id="wa-form-error">${b.validationMsg}</div>
 
               <div class="book-submit-row">
-                <button type="submit" class="pill-btn pill-btn-dark">Send inquiry</button>
-                <span class="book-privacy-note">See the <a href="#/privacy" class="text-link">Privacy Policy</a> for how this information is used.</span>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark" id="wa-open-btn">${b.submitWhatsapp} &#8599;</a>
+                <a href="#" class="pill-btn" id="email-fallback-btn">${b.submitEmail}</a>
               </div>
+              <p class="book-privacy-note" style="margin:-16px 0 0;">${b.privacyHint}</p>
             </form>
           </div>
         </div>
+        ${renderFooter()}
       </section>
     `;
 
-    const clearBtn = document.getElementById('book-service-clear');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        selectedService = '';
-        const chip = document.getElementById('book-service-chip');
-        if (chip) chip.remove();
-        const ta = document.getElementById('book-about');
-        if (ta && ta.value.startsWith('Interested in:')) ta.value = '';
-      });
-    }
+    const form = document.getElementById("wa-quote-form");
+    const previewBox = document.getElementById("wa-preview-box");
+    const waBtn = document.getElementById("wa-open-btn");
+    const emailBtn = document.getElementById("email-fallback-btn");
+    const errEl = document.getElementById("wa-form-error");
+    let started = false;
 
-    const form = document.getElementById('book-form');
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('book-name').value.trim();
-      const email = document.getElementById('book-email').value.trim();
-      const about = document.getElementById('book-about').value.trim();
+    const readFields = () => ({
+      service: document.getElementById("q-service").value.trim(),
+      location: document.getElementById("q-location").value.trim(),
+      date: document.getElementById("q-date").value.trim(),
+      participants: document.getElementById("q-participants").value.trim(),
+      duration: document.getElementById("q-duration").value.trim(),
+      name: document.getElementById("q-name").value.trim(),
+      country: document.getElementById("q-country").value.trim(),
+      requirements: document.getElementById("q-req").value.trim(),
+      message: document.getElementById("q-message").value.trim()
+    });
 
-      if (!name || !email || !about) {
-        form.reportValidity();
+    const syncPreview = () => {
+      const f = readFields();
+      const msg = WA.buildMessage(f, pack);
+      previewBox.textContent = msg;
+      waBtn.href = WA.buildUrl(msg);
+      const subj = encodeURIComponent(`Marrakech Photography Inquiry — ${f.service || "Photoshoot"}`);
+      emailBtn.href = `mailto:${cfg.contact.email}?subject=${subj}&body=${encodeURIComponent(msg)}`;
+    };
+
+    form.addEventListener("input", () => {
+      if (!started && Track) {
+        started = true;
+        Track.event("inquiry_start", { page: "book-a-shoot" });
+      }
+      errEl.classList.remove("is-visible");
+      syncPreview();
+    });
+    form.addEventListener("change", syncPreview);
+
+    waBtn.addEventListener("click", (e) => {
+      const f = readFields();
+      if (!f.service || !f.location) {
+        e.preventDefault();
+        errEl.classList.add("is-visible");
         return;
       }
-
-      const subject = encodeURIComponent(
-        selectedService
-          ? `Shoot Inquiry (${selectedService}) — ${name}`
-          : `Shoot Inquiry — ${name}`
-      );
-      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${about}`);
-      const mailto = `mailto:${data.studio.email}?subject=${subject}&body=${body}`;
-
-      document.getElementById('book-form-col').innerHTML = `
-        <div class="book-success">
-          <h2>Inquiry received</h2>
-          <p>Thank you, ${name}. We reply within one business day with available dates and a tailored quote for your Marrakech shoot.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:12px;">
-            <a href="${mailto}" class="pill-btn pill-btn-dark">Open in Mail app</a>
-            <a href="#/" class="pill-btn">Return to wall</a>
-          </div>
-        </div>
-      `;
+      syncPreview();
+      if (Track) {
+        Track.event("inquiry_complete", { method: "whatsapp", service: f.service, location: f.location });
+        Track.event("whatsapp_click", { source: "quotation_builder", service: f.service });
+      }
     });
+
+    emailBtn.addEventListener("click", () => {
+      const f = readFields();
+      if (Track) Track.event("inquiry_complete", { method: "email", service: f.service, location: f.location });
+    });
+
+    syncPreview();
   }
 
   /* ------------------------------------------------------------------
-     ABOUT PAGE
+     PRIVACY POLICY, TERMS & CONDITIONS, AND 404
      ------------------------------------------------------------------ */
-  function renderAbout() {
+  function renderPrivacy(appEl) {
     appEl.innerHTML = `
       <section class="sub-container">
-        <div class="about-layout">
-          <div class="about-photo-wrap">
-            <img src="${data.studio.aboutPhoto}" alt="${data.studio.name}" />
-          </div>
-          <div class="about-content">
-            <h1 class="display-title">About</h1>
-            <p class="about-lead">${data.studio.aboutLead}</p>
-            ${data.studio.aboutBody.map((p) => `<p class="about-p">${p}</p>`).join('')}
-
-            <div class="clients-section">
-              <div class="clients-label">Selected clients</div>
-              <ul class="clients-list">
-                ${data.studio.selectedClients.map((c) => `<li>${c}</li>`).join('')}
-              </ul>
-            </div>
-
-            <div style="margin-top:42px;display:flex;flex-wrap:wrap;gap:12px;">
-              <a href="#/book" class="pill-btn pill-btn-dark">Book a shoot</a>
-              <a href="#/services" class="pill-btn">Prices and process</a>
-            </div>
-          </div>
-        </div>
-      </section>
-    `;
-  }
-
-  /* ------------------------------------------------------------------
-     PRIVACY POLICY & 404
-     ------------------------------------------------------------------ */
-  function renderPrivacy() {
-    appEl.innerHTML = `
-      <section class="sub-container">
-        <h1 class="display-title">Privacy</h1>
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.legal.privacyTitle }])}
+        <h1 class="display-title">${pack.legal.privacyTitle}</h1>
         <div class="prose-wrap">
-          <p>Marrakech Photography respects your privacy and collects only the minimum information required to respond to your booking inquiry and deliver your photography commission.</p>
-          <h2>Information you share</h2>
-          <p>When you submit the booking form or email ${data.studio.email}, we receive your name, email address, and project details solely to check availability, prepare a quote, and plan your shoot.</p>
-          <h2>No tracking or resale</h2>
-          <p>This website uses no third-party advertising cookies or behavioral tracking. Your contact details and private client galleries are never sold or shared with third parties.</p>
-          <h2>Client galleries &amp; removal</h2>
-          <p>Delivered galleries are kept private unless you explicitly agree to portfolio publication. You may request deletion of your inquiry correspondence or portfolio imagery at any time by writing to <a href="mailto:${data.studio.email}" class="text-link">${data.studio.email}</a>.</p>
+          <p>${cfg.brand.name} (${cfg.brand.serviceArea}) respects your privacy and collects only the minimum details you choose to share when requesting a photography quotation.</p>
+          <h2>WhatsApp &amp; Email Inquiries</h2>
+          <p>When you configure an inquiry on this website and choose to open WhatsApp or send an email to ${cfg.contact.email}, your details are used strictly to verify availability, prepare your custom quotation, and coordinate your shoot.</p>
+          <h2>Analytics &amp; Consent</h2>
+          <p>Optional Google Analytics measurement runs only if configured by the studio and explicitly accepted by you via the privacy banner. No personal data is sold or shared with advertisers.</p>
+          <h2>Gallery Privacy &amp; Removal</h2>
+          <p>Client galleries remain private unless portfolio publication is mutually agreed. To request deletion of correspondence or imagery, email <a href="mailto:${cfg.contact.email}" class="text-link">${cfg.contact.email}</a>.</p>
         </div>
+        ${renderFooter()}
       </section>
     `;
   }
 
-  function render404() {
+  function renderTerms(appEl) {
+    appEl.innerHTML = `
+      <section class="sub-container">
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.legal.termsTitle }])}
+        <h1 class="display-title">${pack.legal.termsTitle}</h1>
+        <div class="prose-wrap">
+          <p>These terms outline how photography bookings, custom quotations, and gallery deliveries work with ${cfg.brand.name} in ${cfg.brand.serviceArea}.</p>
+          <h2>Custom Quotations &amp; Confirmation</h2>
+          <p>All sessions are quoted individually based on service type, locations, duration, and travel requirements. Shoot dates are confirmed once details are mutually agreed via WhatsApp or email.</p>
+          <h2>Locations &amp; Scheduling</h2>
+          <p>Entry fees or permits for private venues, gardens, or historic monuments—when applicable—are discussed transparently in advance. Outdoor shoots may be adjusted collaboratively in case of severe weather.</p>
+          <h2>Image Usage &amp; Copyright</h2>
+          <p>Clients receive personal usage rights for their delivered high-resolution photographs (or agreed commercial license terms for commercial commissions). Copyright remains with ${cfg.brand.name}.</p>
+        </div>
+        ${renderFooter()}
+      </section>
+    `;
+  }
+
+  function render404(appEl) {
     appEl.innerHTML = `
       <section class="sub-container not-found-page">
         <h1 class="display-title">404</h1>
         <p class="lead-copy">That frame is missing from the roll. Return to the wall or browse all series.</p>
         <div class="not-found-actions">
-          <a href="#/" class="pill-btn pill-btn-dark">Back to the wall</a>
-          <a href="#/work" class="pill-btn">Browse all work</a>
+          <a href="${url("/")}" class="pill-btn pill-btn-dark">${pack.nav.backToWall}</a>
+          <a href="${url("/work")}" class="pill-btn">${pack.common.viewAllWork}</a>
         </div>
+        ${renderFooter()}
       </section>
     `;
   }
 
   /* ------------------------------------------------------------------
-     HASH ROUTER
+     ROUTE DISPATCHER (Works on Static SEO Pages & Root Wall)
      ------------------------------------------------------------------ */
-  function route() {
-    const rawHash = location.hash || '#/';
-    const cleaned = rawHash.replace(/^#/, '') || '/';
-    const [pathPart, queryPart] = cleaned.split('?');
-    const path = pathPart.replace(/\/+$/, '') || '/';
+  function renderPage() {
+    const appEl = document.getElementById("app");
+    if (!appEl) return;
 
-    hideIndexPreview();
     window.Wall.unmount();
+    const r = PAGE_ROUTE.replace(/\/+$/, "") || "/";
 
-    // Home wall
-    if (path === '/' || path === '') {
-      document.title = `${data.studio.name} — Portraits, Interiors & Editorial Studio`;
-      document.body.classList.add('page-home');
-      document.body.classList.remove('page-sub', 'show-back');
-      appEl.innerHTML = '';
-      window.Wall.mount(appEl);
-      previousHash = rawHash;
+    if (r === "/") {
+      renderHome(appEl);
       return;
     }
 
-    // Subpages
-    document.body.classList.remove('page-home');
-    document.body.classList.add('page-sub');
-    window.scrollTo(0, 0);
+    body.classList.remove("page-home", "explore-open");
+    body.classList.add("page-sub");
 
-    if (path === '/work') {
-      document.title = `Work — ${data.studio.name}`;
-      document.body.classList.remove('show-back');
-      renderWork();
-    } else if (path.startsWith('/work/')) {
-      const slug = path.slice('/work/'.length);
-      document.body.classList.add('show-back');
-      renderSeries(slug);
-    } else if (path === '/services') {
-      document.title = `Services — ${data.studio.name}`;
-      document.body.classList.remove('show-back');
-      renderServices();
-    } else if (path === '/book') {
-      document.title = `Book a shoot — ${data.studio.name}`;
-      document.body.classList.add('show-back');
-      renderBook(queryPart);
-    } else if (path === '/about') {
-      document.title = `About — ${data.studio.name}`;
-      document.body.classList.remove('show-back');
-      renderAbout();
-    } else if (path === '/privacy') {
-      document.title = `Privacy Policy — ${data.studio.name}`;
-      document.body.classList.add('show-back');
-      renderPrivacy();
+    if (r === "/work") {
+      body.classList.remove("show-back");
+      renderWork(appEl);
+    } else if (r.startsWith("/work/")) {
+      body.classList.add("show-back");
+      renderSeries(appEl, r.slice("/work/".length));
+    } else if (r === "/services") {
+      body.classList.remove("show-back");
+      renderServicesIndex(appEl);
+    } else if (r.startsWith("/services/")) {
+      body.classList.add("show-back");
+      renderServiceDetail(appEl, r.slice("/services/".length));
+    } else if (r === "/locations") {
+      body.classList.remove("show-back");
+      renderLocationsIndex(appEl);
+    } else if (r.startsWith("/locations/")) {
+      body.classList.add("show-back");
+      renderLocationDetail(appEl, r.slice("/locations/".length));
+    } else if (r === "/about") {
+      body.classList.remove("show-back");
+      renderAbout(appEl);
+    } else if (r === "/journal") {
+      body.classList.remove("show-back");
+      renderJournalIndex(appEl);
+    } else if (r.startsWith("/journal/")) {
+      body.classList.add("show-back");
+      renderJournalArticle(appEl, r.slice("/journal/".length));
+    } else if (r === "/book-a-shoot" || r === "/book") {
+      body.classList.add("show-back");
+      renderBook(appEl);
+    } else if (r === "/privacy-policy" || r === "/privacy") {
+      body.classList.add("show-back");
+      renderPrivacy(appEl);
+    } else if (r === "/terms") {
+      body.classList.add("show-back");
+      renderTerms(appEl);
     } else {
-      document.title = `404 — ${data.studio.name}`;
-      document.body.classList.remove('show-back');
-      render404();
+      body.classList.remove("show-back");
+      render404(appEl);
     }
-
-    previousHash = rawHash;
   }
 
-  hydrateMenu();
-  window.addEventListener('hashchange', route);
-  route();
+  if (handleLegacyHash()) return;
+  hydrateChromeAndMenu();
+  renderPage();
+
+  if (Track) {
+    Track.bindTracking();
+    Track.init(pack);
+    if (document.referrer && /google\.|bing\.|duckduckgo\.|yahoo\./i.test(document.referrer)) {
+      Track.event("organic_landing_view", { referrer: document.referrer, route: PAGE_ROUTE });
+    }
+  }
 })();
