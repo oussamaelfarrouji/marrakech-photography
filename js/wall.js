@@ -37,30 +37,20 @@
   /**
    * Computes authentic camera-lens blur radius (in px) for a card based on its
    * physical plane relative to the currently focused plane.
+   * When the user hovers any gallery frame, it snaps razor-clear (0px) while
+   * surrounding frames rack smoothly into luminous camera bokeh by depth distance.
    */
   function getOpticalBlurPx(cardPlane, isFocused, focusedPlane) {
     if (focusedPlane === -1) {
       // Idle optical depth: far background plane softly out of focus, mid & foreground crisp
-      return cardPlane === 0 ? 2.6 : 0;
+      return cardPlane === 0 ? 2.8 : 0;
     }
     if (isFocused) return 0;
 
-    if (focusedPlane === 2) {
-      // Focused on foreground (plane 2)
-      if (cardPlane === 1) return 2.4;
-      if (cardPlane === 2) return 4.0;
-      return 4.5; // plane 0
-    }
-    if (focusedPlane === 1) {
-      // Focused on midground (plane 1) — both foreground & background fall into bokeh
-      if (cardPlane === 1) return 2.4;
-      if (cardPlane === 2) return 4.0;
-      return 4.5; // plane 0
-    }
-    // Focused on deep background (plane 0) — strong foreground lens bokeh!
-    if (cardPlane === 0) return 2.6;
-    if (cardPlane === 1) return 4.0;
-    return 6.2; // plane 2 closest to lens
+    const dist = Math.abs(cardPlane - focusedPlane);
+    if (dist === 0) return 4.5; // sibling on same plane
+    if (dist === 1) return 6.5; // one plane away
+    return 9.5; // two planes away (deepest bokeh)
   }
 
   /**
@@ -365,7 +355,7 @@
     }
 
     // =========================================================================
-    // ENDLESS 360° CAMERA PHYSICS
+    // ENDLESS 360° CAMERA PHYSICS + SLOW AUTONOMOUS DRIFT WHEN IDLE
     // =========================================================================
     let camX = WORLD_W * 0.5;
     let camY = WORLD_H * 0.5;
@@ -374,12 +364,22 @@
     let velX = 0;
     let velY = 0;
 
-    // Smooth bounded cursor parallax tilt (gives 3-plane camera perspective without running away while scrubbing!)
+    // Smooth bounded cursor parallax tilt
     let cursorNX = 0;
     let cursorNY = 0;
     let smoothCursorX = 0;
     let smoothCursorY = 0;
     let hasInteracted = false;
+
+    // Slow autonomous drift runs automatically until the user hovers, scrolls, or drags,
+    // then smoothly pauses and gently resumes after 3.2s of idle with no photo hovered.
+    let lastUserActivity = 0;
+    let autoDriftFactor = reducedMotion ? 0 : 1;
+    let driftTime = 0;
+
+    function pauseAutoDrift() {
+      lastUserActivity = performance.now();
+    }
 
     function markInteracted() {
       if (hasInteracted) return;
@@ -419,6 +419,7 @@
     const onWheel = (e) => {
       if (isUiOverlayOpen()) return;
       e.preventDefault();
+      pauseAutoDrift();
       markInteracted();
       const mult = e.deltaMode === 1 ? 28 : e.deltaMode === 2 ? 400 : 1.15;
       targetCamX += e.deltaX * mult;
@@ -465,6 +466,7 @@
       }
 
       if (didDrag) {
+        pauseAutoDrift();
         const vw = window.innerWidth || 1440;
         const vh = window.innerHeight || 900;
         const worldScale = clamp(Math.min(vw / 1440, vh / 900) * 1.02, 0.58, 1.15);
@@ -574,48 +576,50 @@
     cleanupFns.push(() => window.removeEventListener('resize', setupVf));
 
     /**
-     * Live photo-sampled ambient backdrop: paints the actual visible photos at
-     * their real viewport coordinates onto the blurred 128×80 glow canvas with
-     * soft temporal blending so the stone background shifts organically with every photo!
+     * Full-bleed Catchlight-style live ambient light-field:
+     * Draws expanded 2.4x overlapping pools from every visible/nearby photo across
+     * the entire 128x80 canvas so there are ZERO flat uniform grey gaps—creating
+     * a rich, continuous, luminous atmospheric backdrop that moves with the photos.
      */
     let frameCount = 0;
     function drawAmbientGlow(vw, vh) {
       const cw = ambientCanvas.width;
       const ch = ambientCanvas.height;
 
-      // Soft warm-stone temporal persistence veil (gives smooth cinema color wash)
-      ambientCtx.globalAlpha = frameCount < 4 ? 1.0 : 0.14;
-      ambientCtx.fillStyle = '#9d9b95';
+      // Subtle warm darkroom base veil with gentle temporal persistence
+      ambientCtx.globalAlpha = frameCount < 4 ? 1.0 : 0.08;
+      ambientCtx.fillStyle = '#8b877f';
       ambientCtx.fillRect(0, 0, cw, ch);
 
       const scaleX = cw / vw;
       const scaleY = ch / vh;
+      const expand = 2.35; // Expand every photo pool so colors blend edge-to-edge
 
       for (let i = 0; i < cardEls.length; i++) {
         const item = cardEls[i];
-        if (
-          item.screenX + item.screenW < -80 ||
-          item.screenX > vw + 80 ||
-          item.screenY + item.screenH < -80 ||
-          item.screenY > vh + 80
-        ) {
+        const drawW = item.screenW * expand;
+        const drawH = item.screenH * expand;
+        const drawX = item.screenX + (item.screenW - drawW) * 0.5;
+        const drawY = item.screenY + (item.screenH - drawH) * 0.5;
+
+        if (drawX + drawW < -20 || drawX > vw + 20 || drawY + drawH < -20 || drawY > vh + 20) {
           continue;
         }
         const activeImg = item.imgs[cardState[i].activeFrame];
         if (!activeImg || !activeImg.complete || activeImg.naturalWidth === 0) continue;
 
         const isFoc = i === focusedIndex;
-        ambientCtx.globalAlpha = isFoc ? 0.34 : 0.16;
+        ambientCtx.globalAlpha = frameCount < 4 ? 0.58 : isFoc ? 0.28 : 0.14;
         try {
           ambientCtx.drawImage(
             activeImg,
-            item.screenX * scaleX,
-            item.screenY * scaleY,
-            item.screenW * scaleX,
-            item.screenH * scaleY
+            drawX * scaleX,
+            drawY * scaleY,
+            drawW * scaleX,
+            drawH * scaleY
           );
         } catch (_) {
-          // Ignore tainted/unready frame
+          // Ignore unready image
         }
       }
       ambientCtx.globalAlpha = 1.0;
@@ -667,32 +671,52 @@
       const periodW = Math.max(WORLD_W, vw / worldScale + 520);
       const periodH = Math.max(WORLD_H, vh / worldScale + 520);
 
-      // Smooth bounded 3-plane parallax cursor shift (matches Catchlight recording:
-      // gentle 3D depth tilt on mouse move while keeping hovered photo rock-steady for scrubbing!)
-      const parallaxReachX = reducedMotion || isCoarsePointer ? 0 : 120;
-      const parallaxReachY = reducedMotion || isCoarsePointer ? 0 : 84;
-      const parallaxLerp = focusedIndex >= 0 ? 0.035 : 0.065;
+      // Slow autonomous drift until user hovers a photo, scrolls, drags, or uses keys
+      const now = performance.now();
+      const userScrollingOrHovered =
+        focusedIndex >= 0 ||
+        dragActive ||
+        vfDragging ||
+        keysDown.size > 0 ||
+        isUiOverlayOpen() ||
+        (lastUserActivity > 0 && now - lastUserActivity < 3200);
+
+      const targetAuto = reducedMotion || userScrollingOrHovered ? 0 : 1;
+      autoDriftFactor = lerp(autoDriftFactor, targetAuto, targetAuto === 0 ? 0.18 : 0.03);
+
+      if (autoDriftFactor > 0.005) {
+        driftTime += 0.0045;
+        // Slow, hypnotic diagonal gallery float across all 3 depth planes
+        const driftVX = (0.58 + Math.sin(driftTime) * 0.18) * autoDriftFactor;
+        const driftVY = (-0.22 + Math.cos(driftTime * 0.7) * 0.14) * autoDriftFactor;
+        targetCamX += driftVX;
+        targetCamY += driftVY;
+      }
+
+      // Smooth bounded 3-plane parallax cursor shift
+      const parallaxReachX = reducedMotion || isCoarsePointer ? 0 : 115;
+      const parallaxReachY = reducedMotion || isCoarsePointer ? 0 : 80;
+      const parallaxLerp = focusedIndex >= 0 ? 0.028 : 0.065;
       smoothCursorX = lerp(smoothCursorX, cursorNX * parallaxReachX, parallaxLerp);
       smoothCursorY = lerp(smoothCursorY, cursorNY * parallaxReachY, parallaxLerp);
 
       const keySpeed = 14;
-      if (keysDown.has('ArrowRight')) targetCamX += keySpeed;
-      if (keysDown.has('ArrowLeft')) targetCamX -= keySpeed;
-      if (keysDown.has('ArrowDown')) targetCamY += keySpeed;
-      if (keysDown.has('ArrowUp')) targetCamY -= keySpeed;
+      if (keysDown.has('ArrowRight')) { targetCamX += keySpeed; pauseAutoDrift(); }
+      if (keysDown.has('ArrowLeft')) { targetCamX -= keySpeed; pauseAutoDrift(); }
+      if (keysDown.has('ArrowDown')) { targetCamY += keySpeed; pauseAutoDrift(); }
+      if (keysDown.has('ArrowUp')) { targetCamY -= keySpeed; pauseAutoDrift(); }
 
       const smooth = dragActive || vfDragging ? 0.28 : 0.088;
       camX = lerp(camX, targetCamX, smooth);
       camY = lerp(camY, targetCamY, smooth);
 
-      // Position every card seamlessly across its parallax depth plane + subtle optical breathing scale
+      // Position every card seamlessly across its parallax depth plane + crisp focus lift
       const homeX = WORLD_W * 0.5;
       const homeY = WORLD_H * 0.5;
       for (let i = 0; i < cardEls.length; i++) {
         const item = cardEls[i];
         const depth = PLANE_DEPTHS[item.w.plane];
 
-        // Endless toroidal scroll + bounded cursor parallax tilt, both scaled by plane depth!
         const planeCamX = homeX + (camX - homeX + smoothCursorX) * depth;
         const planeCamY = homeY + (camY - homeY + smoothCursorY) * depth;
 
@@ -701,7 +725,7 @@
         const relY =
           wrapMod(item.centerY - planeCamY + periodH * 0.5, periodH) - periodH * 0.5;
 
-        const targetMicro = i === focusedIndex ? 1.006 : 0.996;
+        const targetMicro = i === focusedIndex ? 1.016 : 0.996;
         item.microScale = lerp(item.microScale, targetMicro, 0.12);
 
         const s = worldScale * item.microScale;
