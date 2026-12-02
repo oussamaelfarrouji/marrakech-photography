@@ -172,7 +172,7 @@
     data.series.forEach((series, idx) => {
       const w = series.wall;
       const card = document.createElement('a');
-      card.href = `#/work/${series.slug}`;
+      card.href = typeof window.MP_URL === 'function' ? window.MP_URL(`/work/${series.slug}`) : `#/work/${series.slug}`;
       card.className = 'wall-card';
       card.dataset.plane = String(w.plane);
       card.dataset.index = String(idx);
@@ -188,7 +188,7 @@
       const imgs = series.frames.map((src, fIdx) => {
         const img = document.createElement('img');
         img.className = 'wall-card-img' + (fIdx === 0 ? ' is-active' : '');
-        img.src = src;
+        img.src = typeof window.MP_ASSET === 'function' ? window.MP_ASSET(src) : src;
         img.alt = `${series.title} ${fIdx + 1}`;
         img.loading = fIdx === 0 ? 'eager' : 'lazy';
         img.decoding = 'async';
@@ -376,7 +376,11 @@
     }
 
     function isUiOverlayOpen() {
-      return window.Viewer.isOpen() || document.body.classList.contains('menu-open');
+      return (
+        window.Viewer.isOpen() ||
+        document.body.classList.contains('menu-open') ||
+        document.body.classList.contains('explore-open')
+      );
     }
 
     // 1) Cursor position for smooth 3-plane parallax tilt
