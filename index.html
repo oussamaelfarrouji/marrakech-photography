@@ -85,11 +85,15 @@
         <span aria-hidden="true">&lsaquo;</span>
       </button>
       <div class="viewer-frame-wrap" id="viewer-frame-wrap">
-        <img class="viewer-image" id="viewer-image" src="" alt="" draggable="false" />
+        <img class="viewer-image is-current" id="viewer-image" src="" alt="" draggable="false" />
+        <img class="viewer-image" id="viewer-image-b" src="" alt="" draggable="false" aria-hidden="true" />
       </div>
       <button type="button" class="viewer-arrow viewer-next" id="viewer-next" aria-label="Next image">
         <span aria-hidden="true">&rsaquo;</span>
       </button>
+      <div class="viewer-cursor" id="viewer-cursor" aria-hidden="true">
+        <span id="viewer-cursor-glyph">&rarr;</span>
+      </div>
     </div>
 
     <div class="viewer-bottom">

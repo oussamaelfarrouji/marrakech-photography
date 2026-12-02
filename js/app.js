@@ -257,7 +257,7 @@
 
     appEl.querySelectorAll('.series-frame-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        window.Viewer.open(idx, Number(btn.dataset.frame));
+        window.Viewer.open(idx, Number(btn.dataset.frame), btn.getBoundingClientRect());
       });
     });
   }

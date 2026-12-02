@@ -1,6 +1,9 @@
 /**
  * MARRAKECH PHOTOGRAPHY — Fullscreen Filmstrip Viewer
- * Supports arrows, click, wheel, swipe, filmstrip thumbnails, and seamless next/prev series wrap.
+ * - Smooth zoom-from-tile opening transition over live blurred wall backdrop
+ * - Dual-layer photographic crossfade dissolve between frames
+ * - Floating 60x60 frosted-glass circular arrow cursor (desktop)
+ * - Supports arrows, click, wheel, swipe, filmstrip thumbnails, and seamless next/prev series wrap
  */
 (function () {
   const viewerEl = document.getElementById('viewer');
@@ -8,7 +11,8 @@
   const titleEl = document.getElementById('viewer-title');
   const sub1El = document.getElementById('viewer-sub-1');
   const sub2El = document.getElementById('viewer-sub-2');
-  const imageEl = document.getElementById('viewer-image');
+  const imgA = document.getElementById('viewer-image');
+  const imgB = document.getElementById('viewer-image-b');
   const counterEl = document.getElementById('viewer-counter');
   const filmstripEl = document.getElementById('viewer-filmstrip');
   const openSeriesEl = document.getElementById('viewer-open-series');
@@ -18,13 +22,20 @@
   const nextBtn = document.getElementById('viewer-next');
   const frameWrap = document.getElementById('viewer-frame-wrap');
   const stageEl = document.getElementById('viewer-stage');
+  const cursorEl = document.getElementById('viewer-cursor');
+  const cursorGlyph = document.getElementById('viewer-cursor-glyph');
+
+  const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let isOpen = false;
   let seriesIdx = 0;
   let frameIdx = 0;
+  let activeSlot = 0; // 0 = imgA, 1 = imgB
   let wheelLock = false;
   let touchStartX = null;
   let touchStartY = null;
+  let cursorDir = 'next';
 
   function getSeriesList() {
     return window.SITE_DATA.series;
@@ -44,8 +55,9 @@
       btn.appendChild(img);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (i === frameIdx) return;
         frameIdx = i;
-        updateView(false);
+        updateView(false, null);
       });
       filmstripEl.appendChild(btn);
     });
@@ -66,7 +78,26 @@
     });
   }
 
-  function updateView(rebuildFilmstrip = true) {
+  function applyZoomFromRect(el, sourceRect) {
+    if (!sourceRect || reducedMotion) return;
+    const targetRect = el.getBoundingClientRect();
+    if (!targetRect.width || !targetRect.height) return;
+
+    const dx = sourceRect.left + sourceRect.width * 0.5 - (targetRect.left + targetRect.width * 0.5);
+    const dy = sourceRect.top + sourceRect.height * 0.5 - (targetRect.top + targetRect.height * 0.5);
+    const scaleX = sourceRect.width / targetRect.width;
+    const scaleY = sourceRect.height / targetRect.height;
+    const s = Math.max(0.2, Math.min(1.1, Math.min(scaleX, scaleY)));
+
+    el.style.transition = 'none';
+    el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+    // Force layout flush so the zoom-in transitions cleanly from the exact wall card rectangle
+    void el.offsetWidth;
+    el.style.transition = '';
+    el.style.transform = 'translate3d(0, 0, 0) scale(1)';
+  }
+
+  function updateView(rebuildFilmstrip = true, sourceRect = null) {
     const list = getSeriesList();
     const series = list[seriesIdx];
     const src = series.frames[frameIdx];
@@ -79,19 +110,32 @@
     openSeriesEl.href = `#/work/${series.slug}`;
     bookEl.href = `#/book?service=${encodeURIComponent(series.category)}`;
 
-    imageEl.classList.add('is-switching');
-    const tmp = new Image();
-    tmp.onload = () => {
-      imageEl.src = src;
-      imageEl.alt = `${series.title} — frame ${frameIdx + 1}`;
+    const incoming = activeSlot === 0 ? imgB : imgA;
+    const outgoing = activeSlot === 0 ? imgA : imgB;
+    activeSlot = activeSlot === 0 ? 1 : 0;
+
+    const swapIn = () => {
+      incoming.src = src;
+      incoming.alt = `${series.title} — frame ${frameIdx + 1}`;
+      incoming.style.transform = 'translate3d(0, 0, 0) scale(1)';
       ambientEl.style.backgroundImage = `url("${src}")`;
-      requestAnimationFrame(() => imageEl.classList.remove('is-switching'));
+
+      if (sourceRect) {
+        // Immediate visibility on first open, then FLIP zoom from wall tile position
+        outgoing.classList.remove('is-current');
+        incoming.classList.add('is-current');
+        requestAnimationFrame(() => applyZoomFromRect(incoming, sourceRect));
+      } else {
+        // Silky dual-layer photographic crossfade dissolve
+        incoming.classList.add('is-current');
+        outgoing.classList.remove('is-current');
+      }
     };
-    tmp.onerror = () => {
-      imageEl.src = src;
-      imageEl.classList.remove('is-switching');
-    };
-    tmp.src = src;
+
+    const pre = new Image();
+    pre.onload = swapIn;
+    pre.onerror = swapIn;
+    pre.src = src;
 
     if (rebuildFilmstrip) {
       renderFilmstrip(series);
@@ -111,12 +155,11 @@
     const series = list[seriesIdx];
     if (frameIdx < series.frames.length - 1) {
       frameIdx += 1;
-      updateView(false);
+      updateView(false, null);
     } else {
-      // Seamlessly move on to the next series at the end
       seriesIdx = (seriesIdx + 1) % list.length;
       frameIdx = 0;
-      updateView(true);
+      updateView(true, null);
     }
   }
 
@@ -124,15 +167,15 @@
     const list = getSeriesList();
     if (frameIdx > 0) {
       frameIdx -= 1;
-      updateView(false);
+      updateView(false, null);
     } else {
       seriesIdx = (seriesIdx - 1 + list.length) % list.length;
       frameIdx = list[seriesIdx].frames.length - 1;
-      updateView(true);
+      updateView(true, null);
     }
   }
 
-  function open(slugOrIdx, startFrame = 0) {
+  function open(slugOrIdx, startFrame = 0, sourceRect = null) {
     const list = getSeriesList();
     if (typeof slugOrIdx === 'string') {
       const found = list.findIndex((s) => s.slug === slugOrIdx);
@@ -145,15 +188,17 @@
 
     isOpen = true;
     viewerEl.classList.add('is-open');
+    viewerEl.classList.toggle('has-custom-cursor', isFinePointer);
     viewerEl.setAttribute('aria-hidden', 'false');
     document.body.classList.add('no-scroll');
-    updateView(true);
+    updateView(true, sourceRect);
     closeBtn.focus();
   }
 
   function close() {
     if (!isOpen) return;
     isOpen = false;
+    cursorEl.classList.remove('is-visible');
     viewerEl.classList.remove('is-open');
     viewerEl.setAttribute('aria-hidden', 'true');
     if (!document.body.classList.contains('menu-open')) {
@@ -161,7 +206,22 @@
     }
   }
 
-  // Event listeners
+  // Floating frosted-glass circular arrow cursor tracking
+  if (isFinePointer && cursorEl) {
+    stageEl.addEventListener('pointermove', (e) => {
+      if (!isOpen || e.pointerType !== 'mouse') return;
+      const vw = window.innerWidth || 1440;
+      cursorDir = e.clientX < vw * 0.35 ? 'prev' : 'next';
+      cursorGlyph.innerHTML = cursorDir === 'prev' ? '&larr;' : '&rarr;';
+      cursorEl.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      cursorEl.classList.add('is-visible');
+    });
+
+    stageEl.addEventListener('pointerleave', () => {
+      cursorEl.classList.remove('is-visible');
+    });
+  }
+
   closeBtn.addEventListener('click', close);
   prevBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -172,29 +232,20 @@
     nextFrame();
   });
 
-  // Click left/right side of image to step backward/forward
-  frameWrap.addEventListener('click', (e) => {
-    const rect = frameWrap.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width;
-    if (relX < 0.32) {
+  // Clicking left third goes previous, right two-thirds advances (matches floating cursor!)
+  stageEl.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    const vw = window.innerWidth || 1440;
+    if (e.clientX < vw * 0.35) {
       prevFrame();
     } else {
       nextFrame();
     }
   });
 
-  // Clicking empty stage backdrop advances or closes on Escape
-  stageEl.addEventListener('click', (e) => {
-    if (e.target === stageEl) {
-      nextFrame();
-    }
-  });
-
-  // Navigation links close the viewer cleanly
   openSeriesEl.addEventListener('click', () => close());
   bookEl.addEventListener('click', () => close());
 
-  // Keyboard navigation
   window.addEventListener('keydown', (e) => {
     if (!isOpen) return;
     if (e.key === 'Escape') {
@@ -223,7 +274,7 @@
       else prevFrame();
       setTimeout(() => {
         wheelLock = false;
-      }, 260);
+      }, 280);
     },
     { passive: false }
   );

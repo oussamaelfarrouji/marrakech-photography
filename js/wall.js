@@ -323,7 +323,7 @@
       card.addEventListener('click', (e) => {
         e.preventDefault();
         if (didDrag) return;
-        window.Viewer.open(idx, cardState[idx].activeFrame);
+        window.Viewer.open(idx, cardState[idx].activeFrame, card.getBoundingClientRect());
       });
     });
 
@@ -374,9 +374,11 @@
     let velX = 0;
     let velY = 0;
 
+    // Smooth bounded cursor parallax tilt (gives 3-plane camera perspective without running away while scrubbing!)
     let cursorNX = 0;
     let cursorNY = 0;
-    let cursorInside = false;
+    let smoothCursorX = 0;
+    let smoothCursorY = 0;
     let hasInteracted = false;
 
     function markInteracted() {
@@ -389,7 +391,7 @@
       return window.Viewer.isOpen() || document.body.classList.contains('menu-open');
     }
 
-    // 1) Cursor position for endless edge-drift
+    // 1) Cursor position for smooth 3-plane parallax tilt
     const onPointerMove = (e) => {
       if (isUiOverlayOpen()) return;
       if (e.pointerType === 'mouse') {
@@ -397,13 +399,13 @@
         const vh = window.innerHeight || 1;
         cursorNX = clamp((e.clientX / vw - 0.5) * 2, -1, 1);
         cursorNY = clamp((e.clientY / vh - 0.5) * 2, -1, 1);
-        cursorInside = true;
         markInteracted();
       }
     };
 
     const onPointerLeave = () => {
-      cursorInside = false;
+      cursorNX = 0;
+      cursorNY = 0;
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -665,16 +667,13 @@
       const periodW = Math.max(WORLD_W, vw / worldScale + 520);
       const periodH = Math.max(WORLD_H, vh / worldScale + 520);
 
-      // Continuous endless cursor edge-drift (gently dampened when hovering a card to scrub!)
-      if (!reducedMotion && !isCoarsePointer && cursorInside && !dragActive && !vfDragging && !isUiOverlayOpen()) {
-        const deadZone = 0.22;
-        const magX = Math.max(0, Math.abs(cursorNX) - deadZone) / (1 - deadZone);
-        const magY = Math.max(0, Math.abs(cursorNY) - deadZone) / (1 - deadZone);
-        const hoverDamp = focusedIndex >= 0 ? 0.1 : 1.0;
-        const maxDriftSpeed = 7.0;
-        targetCamX += Math.sign(cursorNX) * Math.pow(magX, 1.55) * maxDriftSpeed * hoverDamp;
-        targetCamY += Math.sign(cursorNY) * Math.pow(magY, 1.55) * maxDriftSpeed * hoverDamp;
-      }
+      // Smooth bounded 3-plane parallax cursor shift (matches Catchlight recording:
+      // gentle 3D depth tilt on mouse move while keeping hovered photo rock-steady for scrubbing!)
+      const parallaxReachX = reducedMotion || isCoarsePointer ? 0 : 120;
+      const parallaxReachY = reducedMotion || isCoarsePointer ? 0 : 84;
+      const parallaxLerp = focusedIndex >= 0 ? 0.035 : 0.065;
+      smoothCursorX = lerp(smoothCursorX, cursorNX * parallaxReachX, parallaxLerp);
+      smoothCursorY = lerp(smoothCursorY, cursorNY * parallaxReachY, parallaxLerp);
 
       const keySpeed = 14;
       if (keysDown.has('ArrowRight')) targetCamX += keySpeed;
@@ -682,7 +681,7 @@
       if (keysDown.has('ArrowDown')) targetCamY += keySpeed;
       if (keysDown.has('ArrowUp')) targetCamY -= keySpeed;
 
-      const smooth = dragActive || vfDragging ? 0.28 : 0.082;
+      const smooth = dragActive || vfDragging ? 0.28 : 0.088;
       camX = lerp(camX, targetCamX, smooth);
       camY = lerp(camY, targetCamY, smooth);
 
@@ -693,8 +692,9 @@
         const item = cardEls[i];
         const depth = PLANE_DEPTHS[item.w.plane];
 
-        const planeCamX = homeX + (camX - homeX) * depth;
-        const planeCamY = homeY + (camY - homeY) * depth;
+        // Endless toroidal scroll + bounded cursor parallax tilt, both scaled by plane depth!
+        const planeCamX = homeX + (camX - homeX + smoothCursorX) * depth;
+        const planeCamY = homeY + (camY - homeY + smoothCursorY) * depth;
 
         const relX =
           wrapMod(item.centerX - planeCamX + periodW * 0.5, periodW) - periodW * 0.5;
