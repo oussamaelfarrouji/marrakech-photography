@@ -223,6 +223,11 @@ body.menu-open .menu-icon .line-2 {
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+  cursor: grab;
+}
+
+.wall-viewport.is-dragging {
+  cursor: grabbing;
 }
 
 .ambient-canvas {
@@ -245,11 +250,7 @@ body.menu-open .menu-icon .line-2 {
 
 .wall-plane {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 2400px;
-  height: 1500px;
-  will-change: transform;
+  inset: 0;
   pointer-events: none;
 }
 
@@ -260,14 +261,15 @@ body.menu-open .menu-icon .line-2 {
 /* Frame Card on Wall */
 .wall-card {
   position: absolute;
+  top: 0;
+  left: 0;
   pointer-events: auto;
   display: block;
   cursor: pointer;
-  transform-origin: center center;
+  transform-origin: 0 0;
   transition:
     filter 0.44s var(--ease-out),
-    opacity 0.44s var(--ease-out),
-    transform 0.44s var(--ease-out);
+    opacity 0.44s var(--ease-out);
   will-change: filter, transform;
 }
 

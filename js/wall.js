@@ -1,18 +1,20 @@
 /**
- * MARRAKECH PHOTOGRAPHY — Interactive 3-Plane Parallax Wall
+ * MARRAKECH PHOTOGRAPHY — Endless 360° 3-Plane Parallax Wall
  * Features:
- * - Three depth planes drifting smoothly with cursor (or touch-drag on mobile)
+ * - Infinite toroidal scrolling in every direction (up, down, left, right, diagonal)
+ *   via scroll wheel / trackpad, click-or-touch drag with momentum, cursor edge-drift, and arrow keys
+ * - Three depth planes with distinct parallax speeds & depth-of-field blur
  * - Rack-focus hover effect: hovered frame snaps crisp, surrounding frames blur out
  * - Moving horizontally across a hovered frame flips through every photo in that shoot
- * - Dynamic ambient color canvas reacting to viewport & active series
+ * - Dynamic ambient color canvas reacting to movement & active series
  * - Canvas-masked frosted glass studio wordmark that shifts as photos pass behind it
- * - Real-time viewfinder minimap showing spatial position on the wall
- * - Respects prefers-reduced-motion (wall stands still cleanly)
+ * - Real-time toroidal viewfinder minimap showing spatial position across wraps
+ * - Respects prefers-reduced-motion (disables automatic cursor drift)
  */
 (function () {
-  const WORLD_W = 2400;
-  const WORLD_H = 1500;
-  const PLANE_DEPTHS = [0.64, 0.94, 1.24];
+  const WORLD_W = 2520;
+  const WORLD_H = 1620;
+  const PLANE_DEPTHS = [0.68, 1.0, 1.32];
 
   let rafId = null;
   let cleanupFns = [];
@@ -29,6 +31,10 @@
 
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
+  }
+
+  function wrapMod(val, period) {
+    return ((val % period) + period) % period;
   }
 
   /**
@@ -107,7 +113,7 @@
 
     const viewport = document.createElement('section');
     viewport.className = 'wall-viewport';
-    viewport.setAttribute('aria-label', 'Interactive photography wall');
+    viewport.setAttribute('aria-label', 'Endless interactive photography wall');
 
     // 1. Dynamic ambient color canvas
     const ambientCanvas = document.createElement('canvas');
@@ -117,14 +123,14 @@
     viewport.appendChild(ambientCanvas);
     const ambientCtx = ambientCanvas.getContext('2d');
 
-    // 2. Subtle top-left interaction hint (fades out after first move)
+    // 2. Subtle top-left interaction hint (fades out after first move/scroll)
     const hintEl = document.createElement('div');
     hintEl.className = 'wall-hint';
     hintEl.textContent = reducedMotion
-      ? 'Hover a series to scrub frames · Click to open'
+      ? 'Scroll or drag endlessly · Hover to scrub frames'
       : isCoarsePointer
-      ? 'Drag to explore · Tap a series to view'
-      : 'Move to drift · Hover to scrub frames';
+      ? 'Drag endlessly in any direction · Tap a series'
+      : 'Scroll, drag, or move to drift endlessly · Hover to scrub frames';
     viewport.appendChild(hintEl);
 
     // 3. Stage with 3 parallax depth planes
@@ -141,6 +147,7 @@
 
     // Track card states
     let focusedIndex = -1;
+    let didDrag = false;
     const cardEls = [];
     const cardState = data.series.map(() => ({ activeFrame: 0 }));
 
@@ -151,8 +158,6 @@
       card.className = 'wall-card';
       card.dataset.plane = String(w.plane);
       card.dataset.index = String(idx);
-      card.style.left = `${w.x}px`;
-      card.style.top = `${w.y}px`;
       card.style.width = `${w.w}px`;
       card.style.height = `${w.h}px`;
       card.setAttribute('aria-label', `${series.title} — ${series.category}, ${series.year}`);
@@ -194,7 +199,10 @@
       card.appendChild(media);
       card.appendChild(caption);
       planes[w.plane].appendChild(card);
-      cardEls.push({ card, imgs, badge, segs, caption, series });
+
+      const centerX = w.x + w.w * 0.5;
+      const centerY = w.y + w.h * 0.5;
+      cardEls.push({ card, imgs, badge, segs, caption, series, w, centerX, centerY });
 
       function setFrame(fIdx) {
         if (cardState[idx].activeFrame === fIdx) return;
@@ -212,17 +220,18 @@
       }
 
       card.addEventListener('mouseenter', () => {
+        if (dragActive) return;
         focusedIndex = idx;
         viewport.classList.add('has-focus');
         cardEls.forEach((c, i) => c.card.classList.toggle('is-focused', i === idx));
         updateCaptionSide();
-        // Eagerly warm remaining frames for zero-lag scrubbing
         imgs.forEach((im) => {
           im.loading = 'eager';
         });
       });
 
       card.addEventListener('mousemove', (e) => {
+        if (dragActive) return;
         if (focusedIndex !== idx) {
           focusedIndex = idx;
           viewport.classList.add('has-focus');
@@ -260,18 +269,11 @@
       });
 
       // Clicking opens the Fullscreen Viewer at the exact scrubbed frame
-      let didDrag = false;
-      card.addEventListener('pointerdown', () => {
-        didDrag = false;
-      });
       card.addEventListener('click', (e) => {
         e.preventDefault();
         if (didDrag) return;
         window.Viewer.open(idx, cardState[idx].activeFrame);
       });
-      card._markDragged = () => {
-        didDrag = true;
-      };
     });
 
     // 4. Frosted Glass Wordmark (Marrakech / Photography)
@@ -302,91 +304,188 @@
     container.appendChild(viewport);
     buildWordmarkMask(wordmarkText, wordmarkGlass, data.studio.wordmarkLines);
 
-    // Camera state (normalized -1..1 from center of wall)
-    let targetNX = 0;
-    let targetNY = 0;
-    let currentNX = 0;
-    let currentNY = 0;
-    let hasMoved = false;
+    // =========================================================================
+    // ENDLESS 360° CAMERA PHYSICS (Unbounded world-space camera + inertia)
+    // =========================================================================
+    // Start centered on the curated hero cluster
+    let camX = WORLD_W * 0.5;
+    let camY = WORLD_H * 0.5;
+    let targetCamX = camX;
+    let targetCamY = camY;
+    let velX = 0;
+    let velY = 0;
+
+    // Cursor position normalized [-1..1] for endless gentle drift
+    let cursorNX = 0;
+    let cursorNY = 0;
+    let cursorInside = false;
+    let hasInteracted = false;
 
     // Ambient color interpolation
     let ambR = 157;
     let ambG = 155;
     let ambB = 149;
 
-    // Desktop mouse drift
+    function markInteracted() {
+      if (hasInteracted) return;
+      hasInteracted = true;
+      setTimeout(() => hintEl.classList.add('is-hidden'), 1800);
+    }
+
+    function isUiOverlayOpen() {
+      return window.Viewer.isOpen() || document.body.classList.contains('menu-open');
+    }
+
+    // 1) Cursor position for endless edge-drift + subtle parallax feel
     const onPointerMove = (e) => {
-      if (reducedMotion || isCoarsePointer) return;
-      if (window.Viewer.isOpen() || document.body.classList.contains('menu-open')) return;
-      const vw = window.innerWidth || 1;
-      const vh = window.innerHeight || 1;
-      // Map viewport cursor position to [-1, 1] with gentle edge cushion
-      targetNX = clamp((e.clientX / vw - 0.5) * 2.15, -1, 1);
-      targetNY = clamp((e.clientY / vh - 0.5) * 2.15, -1, 1);
-      if (!hasMoved) {
-        hasMoved = true;
-        setTimeout(() => hintEl.classList.add('is-hidden'), 1800);
+      if (isUiOverlayOpen()) return;
+      if (e.pointerType === 'mouse') {
+        const vw = window.innerWidth || 1;
+        const vh = window.innerHeight || 1;
+        cursorNX = clamp((e.clientX / vw - 0.5) * 2, -1, 1);
+        cursorNY = clamp((e.clientY / vh - 0.5) * 2, -1, 1);
+        cursorInside = true;
+        markInteracted();
       }
     };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    cleanupFns.push(() => window.removeEventListener('pointermove', onPointerMove));
 
-    // Touch / drag panning for tablet & phone
+    const onPointerLeave = () => {
+      cursorInside = false;
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('mouseleave', onPointerLeave);
+    cleanupFns.push(() => {
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('mouseleave', onPointerLeave);
+    });
+
+    // 2) Endless 2D Wheel / Trackpad Scrolling (vertical, horizontal, diagonal)
+    const onWheel = (e) => {
+      if (isUiOverlayOpen()) return;
+      e.preventDefault();
+      markInteracted();
+      const mult = e.deltaMode === 1 ? 28 : e.deltaMode === 2 ? 400 : 1.15;
+      targetCamX += e.deltaX * mult;
+      targetCamY += e.deltaY * mult;
+    };
+    viewport.addEventListener('wheel', onWheel, { passive: false });
+    cleanupFns.push(() => viewport.removeEventListener('wheel', onWheel));
+
+    // 3) Endless Click-and-Drag / Touch-Drag with smooth throw momentum
     let dragActive = false;
     let dragStartX = 0;
     let dragStartY = 0;
-    let dragBaseNX = 0;
-    let dragBaseNY = 0;
+    let lastDragX = 0;
+    let lastDragY = 0;
 
-    const onTouchDown = (e) => {
-      if (!isCoarsePointer && e.pointerType !== 'touch') return;
+    const onPointerDown = (e) => {
+      if (isUiOverlayOpen()) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragActive = true;
+      didDrag = false;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
-      dragBaseNX = targetNX;
-      dragBaseNY = targetNY;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+      velX = 0;
+      velY = 0;
     };
 
-    const onTouchMove = (e) => {
+    const onDragMove = (e) => {
       if (!dragActive) return;
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
-      if (Math.hypot(dx, dy) > 8) {
-        cardEls.forEach((c) => c.card._markDragged && c.card._markDragged());
-        hintEl.classList.add('is-hidden');
+      const dx = e.clientX - lastDragX;
+      const dy = e.clientY - lastDragY;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+
+      if (!didDrag && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 7) {
+        didDrag = true;
+        viewport.classList.add('is-dragging');
+        markInteracted();
+        // Clear hover blur while actively dragging so all photos stay crisp as you pan
+        if (focusedIndex >= 0) {
+          focusedIndex = -1;
+          viewport.classList.remove('has-focus');
+          cardEls.forEach((c) => c.card.classList.remove('is-focused'));
+        }
       }
-      targetNX = clamp(dragBaseNX - dx / 420, -1, 1);
-      targetNY = clamp(dragBaseNY - dy / 340, -1, 1);
+
+      if (didDrag) {
+        const vw = window.innerWidth || 1440;
+        const vh = window.innerHeight || 900;
+        const worldScale = clamp(Math.min(vw / 1440, vh / 900) * 1.02, 0.58, 1.15);
+        const moveX = -dx / worldScale;
+        const moveY = -dy / worldScale;
+        targetCamX += moveX;
+        targetCamY += moveY;
+        velX = moveX * 0.85;
+        velY = moveY * 0.85;
+      }
     };
 
-    const onTouchUp = () => {
+    const onPointerUp = () => {
+      if (!dragActive) return;
       dragActive = false;
+      viewport.classList.remove('is-dragging');
+      if (didDrag) {
+        // Carry gentle throw momentum
+        targetCamX += velX * 8;
+        targetCamY += velY * 8;
+        setTimeout(() => {
+          didDrag = false;
+        }, 40);
+      }
     };
 
-    viewport.addEventListener('pointerdown', onTouchDown);
-    window.addEventListener('pointermove', onTouchMove);
-    window.addEventListener('pointerup', onTouchUp);
+    viewport.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
     cleanupFns.push(() => {
-      viewport.removeEventListener('pointerdown', onTouchDown);
-      window.removeEventListener('pointermove', onTouchMove);
-      window.removeEventListener('pointerup', onTouchUp);
+      viewport.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onDragMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+    });
+
+    // 4) Keyboard arrow scrolling for accessibility & desktop cruising
+    const keysDown = new Set();
+    const onKeyDown = (e) => {
+      if (isUiOverlayOpen()) return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        keysDown.add(e.key);
+        markInteracted();
+      }
+    };
+    const onKeyUp = (e) => keysDown.delete(e.key);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    cleanupFns.push(() => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
     });
 
     // Resize HiDPI viewfinder canvas
     const setupVf = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      vfCanvas.width = Math.round(72 * dpr);
-      vfCanvas.height = Math.round(45 * dpr);
+      const cssW = window.innerWidth <= 700 ? 56 : 72;
+      const cssH = window.innerWidth <= 700 ? 35 : 45;
+      vfCanvas.width = Math.round(cssW * dpr);
+      vfCanvas.height = Math.round(cssH * dpr);
     };
     setupVf();
     window.addEventListener('resize', setupVf);
     cleanupFns.push(() => window.removeEventListener('resize', setupVf));
 
-    function drawAmbient(nx, ny) {
+    function drawAmbient(cx, cy) {
+      const phaseX = Math.sin(cx * 0.0022);
+      const phaseY = Math.cos(cy * 0.0022);
       const targetColor =
         focusedIndex >= 0
           ? hexToRgb(data.series[focusedIndex].ambient)
-          : [157 + nx * 10, 154 - ny * 8, 148 - nx * 8];
+          : [157 + phaseX * 10, 154 - phaseY * 8, 148 - phaseX * 8];
 
       ambR = lerp(ambR, targetColor[0], 0.045);
       ambG = lerp(ambG, targetColor[1], 0.045);
@@ -397,11 +496,10 @@
       ambientCtx.fillStyle = `rgb(${Math.round(ambR)}, ${Math.round(ambG)}, ${Math.round(ambB)})`;
       ambientCtx.fillRect(0, 0, w, h);
 
-      // Soft warm/cool moving light blobs echoing the wall's editorial photography
       const blobs = [
-        { x: w * (0.28 - nx * 0.14), y: h * (0.32 - ny * 0.12), r: 58, col: 'rgba(210, 198, 180, 0.52)' },
-        { x: w * (0.74 - nx * 0.18), y: h * (0.68 - ny * 0.16), r: 64, col: 'rgba(92, 82, 70, 0.48)' },
-        { x: w * (0.52 + nx * 0.12), y: h * (0.22 + ny * 0.1), r: 52, col: 'rgba(186, 178, 166, 0.42)' }
+        { x: w * (0.28 - phaseX * 0.16), y: h * (0.32 - phaseY * 0.14), r: 58, col: 'rgba(210, 198, 180, 0.52)' },
+        { x: w * (0.74 + phaseY * 0.16), y: h * (0.68 - phaseX * 0.14), r: 64, col: 'rgba(92, 82, 70, 0.48)' },
+        { x: w * (0.52 + phaseX * 0.12), y: h * (0.22 + phaseY * 0.12), r: 52, col: 'rgba(186, 178, 166, 0.42)' }
       ];
       blobs.forEach((b) => {
         const g = ambientCtx.createRadialGradient(b.x, b.y, 4, b.x, b.y, b.r);
@@ -412,16 +510,16 @@
       });
     }
 
-    function drawViewfinder(vw, vh, baseOffsetX, baseOffsetY, scale) {
+    function drawViewfinder(vw, vh, cx, cy, scale, periodW, periodH) {
       const ctx = vfCanvas.getContext('2d');
       const cw = vfCanvas.width;
       const ch = vfCanvas.height;
       ctx.clearRect(0, 0, cw, ch);
 
-      const sx = cw / WORLD_W;
-      const sy = ch / WORLD_H;
+      const sx = cw / periodW;
+      const sy = ch / periodH;
 
-      // Draw each series card miniature rectangle
+      // Draw miniature rectangles for all 14 series
       data.series.forEach((s, i) => {
         const isFoc = i === focusedIndex;
         ctx.fillStyle = isFoc ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.34)';
@@ -433,59 +531,75 @@
         );
       });
 
-      // Draw current viewport viewfinder box
-      const viewWorldW = vw / scale;
-      const viewWorldH = vh / scale;
-      const viewWorldX = -baseOffsetX / scale;
-      const viewWorldY = -baseOffsetY / scale;
+      // Draw toroidal wrapped viewport rectangle (splits seamlessly across edges!)
+      const viewW = (vw / scale) * sx;
+      const viewH = (vh / scale) * sy;
+      const wrappedX = wrapMod(cx - (vw / scale) * 0.5, periodW) * sx;
+      const wrappedY = wrapMod(cy - (vh / scale) * 0.5, periodH) * sy;
 
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.lineWidth = Math.max(1, cw / 72);
-      ctx.strokeRect(
-        clamp(viewWorldX * sx, 1, cw - 6),
-        clamp(viewWorldY * sy, 1, ch - 6),
-        clamp(viewWorldW * sx, 6, cw - 2),
-        clamp(viewWorldH * sy, 6, ch - 2)
-      );
+
+      const offsetsX = wrappedX + viewW > cw ? [0, -cw] : [0];
+      const offsetsY = wrappedY + viewH > ch ? [0, -ch] : [0];
+      offsetsX.forEach((ox) => {
+        offsetsY.forEach((oy) => {
+          ctx.strokeRect(wrappedX + ox, wrappedY + oy, viewW, viewH);
+        });
+      });
     }
 
     function tick() {
       const vw = window.innerWidth || 1440;
       const vh = window.innerHeight || 900;
 
-      // Responsive world scale so desktop, tablet, and phone feel well-proportioned
       const worldScale = clamp(Math.min(vw / 1440, vh / 900) * 1.02, 0.58, 1.15);
-      const scaledW = WORLD_W * worldScale;
-      const scaledH = WORLD_H * worldScale;
 
-      if (reducedMotion) {
-        currentNX = 0;
-        currentNY = 0;
-      } else {
-        currentNX = lerp(currentNX, targetNX, 0.068);
-        currentNY = lerp(currentNY, targetNY, 0.068);
+      // Guarantee toroidal wrap period is always comfortably wider/taller than viewport
+      const periodW = Math.max(WORLD_W, vw / worldScale + 520);
+      const periodH = Math.max(WORLD_H, vh / worldScale + 520);
+
+      // Continuous endless cursor drift (smoothly pauses near center & slows when hovering a card to scrub!)
+      if (!reducedMotion && !isCoarsePointer && cursorInside && !dragActive && !isUiOverlayOpen()) {
+        const deadZone = 0.22;
+        const magX = Math.max(0, Math.abs(cursorNX) - deadZone) / (1 - deadZone);
+        const magY = Math.max(0, Math.abs(cursorNY) - deadZone) / (1 - deadZone);
+        const hoverDamp = focusedIndex >= 0 ? 0.12 : 1.0;
+        const maxDriftSpeed = 7.2; // px per frame in world space at viewport edges
+        targetCamX += Math.sign(cursorNX) * Math.pow(magX, 1.55) * maxDriftSpeed * hoverDamp;
+        targetCamY += Math.sign(cursorNY) * Math.pow(magY, 1.55) * maxDriftSpeed * hoverDamp;
       }
 
-      const maxTravelX = Math.max(120, (scaledW - vw) * 0.54);
-      const maxTravelY = Math.max(100, (scaledH - vh) * 0.54);
+      // Keyboard arrow scrolling
+      const keySpeed = 14;
+      if (keysDown.has('ArrowRight')) targetCamX += keySpeed;
+      if (keysDown.has('ArrowLeft')) targetCamX -= keySpeed;
+      if (keysDown.has('ArrowDown')) targetCamY += keySpeed;
+      if (keysDown.has('ArrowUp')) targetCamY -= keySpeed;
 
-      const centerOffsetX = (vw - scaledW) * 0.5;
-      const centerOffsetY = (vh - scaledH) * 0.5;
+      // Smooth damped camera glide
+      const smooth = dragActive ? 0.28 : 0.085;
+      camX = lerp(camX, targetCamX, smooth);
+      camY = lerp(camY, targetCamY, smooth);
 
-      // Apply three planes of depth with distinct parallax velocities
-      planes.forEach((planeEl, pIdx) => {
-        const depth = PLANE_DEPTHS[pIdx];
-        const tx = centerOffsetX - currentNX * maxTravelX * depth;
-        const ty = centerOffsetY - currentNY * maxTravelY * depth;
-        planeEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${worldScale.toFixed(4)})`;
-        planeEl.style.transformOrigin = '0 0';
-      });
+      // Position every card seamlessly in its parallax depth plane with toroidal wrap
+      for (let i = 0; i < cardEls.length; i++) {
+        const item = cardEls[i];
+        const depth = PLANE_DEPTHS[item.w.plane];
 
-      const midOffsetX = centerOffsetX - currentNX * maxTravelX * PLANE_DEPTHS[1];
-      const midOffsetY = centerOffsetY - currentNY * maxTravelY * PLANE_DEPTHS[1];
+        const relX =
+          wrapMod(item.centerX - camX * depth + periodW * 0.5, periodW) - periodW * 0.5;
+        const relY =
+          wrapMod(item.centerY - camY * depth + periodH * 0.5, periodH) - periodH * 0.5;
 
-      drawAmbient(currentNX, currentNY);
-      drawViewfinder(vw, vh, midOffsetX, midOffsetY, worldScale);
+        const screenX = vw * 0.5 + (relX - item.w.w * 0.5) * worldScale;
+        const screenY = vh * 0.5 + (relY - item.w.h * 0.5) * worldScale;
+
+        item.card.style.transform = `translate3d(${screenX.toFixed(2)}px, ${screenY.toFixed(2)}px, 0) scale(${worldScale.toFixed(4)})`;
+      }
+
+      drawAmbient(camX, camY);
+      drawViewfinder(vw, vh, camX, camY, worldScale, periodW, periodH);
 
       rafId = requestAnimationFrame(tick);
     }
