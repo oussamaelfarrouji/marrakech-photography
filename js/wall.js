@@ -15,9 +15,9 @@
  *   arrow keys, and interactive click/drag viewfinder minimap
  */
 (function () {
-  const WORLD_W = 2520;
-  const WORLD_H = 1620;
-  const PLANE_DEPTHS = [0.68, 1.0, 1.32];
+  const WORLD_W = 2080;
+  const WORLD_H = 1320;
+  const PLANE_DEPTHS = [0.72, 1.0, 1.28];
 
   let rafId = null;
   let cleanupFns = [];
@@ -145,17 +145,7 @@
     grainEl.setAttribute('aria-hidden', 'true');
     viewport.appendChild(grainEl);
 
-    // 3. Subtle top-left interaction hint
-    const hintEl = document.createElement('div');
-    hintEl.className = 'wall-hint';
-    hintEl.textContent = reducedMotion
-      ? 'Scroll or drag endlessly · Hover to scrub frames'
-      : isCoarsePointer
-      ? 'Drag endlessly in any direction · Tap a series'
-      : 'Scroll, drag, or move to drift endlessly · Hover to scrub frames';
-    viewport.appendChild(hintEl);
-
-    // 4. Unified 3D stage (plane 0 = z:1, plane 1 = z:2, wordmark = z:3, plane 2 = z:4)
+    // 3. Clean unified 3D stage (no cluttered tutorial text — pure museum gallery!)
     const stage = document.createElement('div');
     stage.className = 'wall-stage';
     viewport.appendChild(stage);
@@ -382,9 +372,7 @@
     }
 
     function markInteracted() {
-      if (hasInteracted) return;
       hasInteracted = true;
-      setTimeout(() => hintEl.classList.add('is-hidden'), 1800);
     }
 
     function isUiOverlayOpen() {
@@ -448,6 +436,15 @@
       velY = 0;
     };
 
+    function computeWorldScale(vw, vh) {
+      // Keeps gallery density lush and gap-free across every screen size (13" laptop to 4K display)
+      // while ensuring viewport stays safely inside the 2080x1320 toroidal wrap period.
+      if (vw <= 700) {
+        return clamp(vw / 720, 0.52, 0.72);
+      }
+      return Math.max(vw / 1380, vh / 860, 0.96);
+    }
+
     const onDragMove = (e) => {
       if (!dragActive) return;
       const dx = e.clientX - lastDragX;
@@ -469,7 +466,7 @@
         pauseAutoDrift();
         const vw = window.innerWidth || 1440;
         const vh = window.innerHeight || 900;
-        const worldScale = clamp(Math.min(vw / 1440, vh / 900) * 1.02, 0.58, 1.15);
+        const worldScale = computeWorldScale(vw, vh);
         const moveX = -dx / worldScale;
         const moveY = -dy / worldScale;
         targetCamX += moveX;
@@ -512,14 +509,14 @@
       const ny = clamp((e.clientY - r.top) / r.height, 0, 1);
       const vw = window.innerWidth || 1440;
       const vh = window.innerHeight || 900;
-      const worldScale = clamp(Math.min(vw / 1440, vh / 900) * 1.02, 0.58, 1.15);
-      const periodW = Math.max(WORLD_W, vw / worldScale + 520);
-      const periodH = Math.max(WORLD_H, vh / worldScale + 520);
+      const periodW = WORLD_W;
+      const periodH = WORLD_H;
       // Preserve current wrap cycle so jumping inside minimap feels shortest-path smooth
       const baseCycleX = Math.floor(targetCamX / periodW) * periodW;
       const baseCycleY = Math.floor(targetCamY / periodH) * periodH;
       targetCamX = baseCycleX + nx * periodW;
       targetCamY = baseCycleY + ny * periodH;
+      pauseAutoDrift();
       markInteracted();
     };
 
@@ -667,9 +664,9 @@
       const vw = window.innerWidth || 1440;
       const vh = window.innerHeight || 900;
 
-      const worldScale = clamp(Math.min(vw / 1440, vh / 900) * 1.02, 0.58, 1.15);
-      const periodW = Math.max(WORLD_W, vw / worldScale + 520);
-      const periodH = Math.max(WORLD_H, vh / worldScale + 520);
+      const worldScale = computeWorldScale(vw, vh);
+      const periodW = WORLD_W;
+      const periodH = WORLD_H;
 
       // Slow autonomous drift until user hovers a photo, scrolls, drags, or uses keys
       const now = performance.now();

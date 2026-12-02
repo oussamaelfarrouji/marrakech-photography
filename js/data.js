@@ -51,7 +51,7 @@ window.SITE_DATA = {
 
   /**
    * 14 Series across 7 categories (56 original local frames).
-   * wall: { x, y, w, h, plane } defines position in the 2400x1500 virtual wall canvas.
+   * wall: { x, y, w, h, plane } defines a dense, balanced 2080x1320 toroidal gallery lattice.
    * plane: 0 = deep background, 1 = mid ground, 2 = foreground.
    */
   series: [
@@ -65,7 +65,7 @@ window.SITE_DATA = {
       note: "Chefs and bakers in the quiet hour before evening service, photographed in warm tungsten and courtyard light.",
       aspect: "portrait",
       ambient: "#6e6154",
-      wall: { x: 1380, y: 690, w: 380, h: 475, plane: 2 },
+      wall: { x: 1020, y: 455, w: 450, h: 562, plane: 2 },
       frames: [
         "photos/editorial/kitchen-hours-marrakech/01.jpg",
         "photos/editorial/kitchen-hours-marrakech/02.jpg",
@@ -83,7 +83,7 @@ window.SITE_DATA = {
       note: "Consistent daylight portraits for a multi-disciplinary design practice, photographed in their Avenue Mohammed V studio.",
       aspect: "portrait",
       ambient: "#8b8f94",
-      wall: { x: 960, y: 675, w: 318, h: 398, plane: 1 },
+      wall: { x: 540, y: 515, w: 375, h: 468, plane: 1 },
       frames: [
         "photos/teams/kasbah-collective/01.jpg",
         "photos/teams/kasbah-collective/02.jpg",
@@ -101,7 +101,7 @@ window.SITE_DATA = {
       note: "A half-day portrait and process series for a ceramic artist preparing her autumn monograph in Sidi Ghanem.",
       aspect: "portrait",
       ambient: "#9c9489",
-      wall: { x: 1525, y: 240, w: 300, h: 375, plane: 1 },
+      wall: { x: 1120, y: 20, w: 365, h: 456, plane: 1 },
       frames: [
         "photos/personal-brand/atelier-founder/01.jpg",
         "photos/personal-brand/atelier-founder/02.jpg",
@@ -119,7 +119,7 @@ window.SITE_DATA = {
       note: "Morning and late-afternoon light moving across lime plaster arches, zellige tilework, and orange-tree courtyards.",
       aspect: "landscape",
       ambient: "#a69784",
-      wall: { x: 350, y: 465, w: 365, h: 243, plane: 1 },
+      wall: { x: 35, y: 585, w: 435, h: 290, plane: 1 },
       frames: [
         "photos/interiors/riad-dar-el-bacha/01.jpg",
         "photos/interiors/riad-dar-el-bacha/02.jpg",
@@ -137,7 +137,7 @@ window.SITE_DATA = {
       note: "An intimate garden ceremony beneath century-old palms, documented without staging from morning preparations to dusk.",
       aspect: "portrait",
       ambient: "#9e988c",
-      wall: { x: 115, y: 120, w: 380, h: 475, plane: 2 },
+      wall: { x: 40, y: 25, w: 420, h: 525, plane: 2 },
       frames: [
         "photos/weddings/palmeraie-vows/01.jpg",
         "photos/weddings/palmeraie-vows/02.jpg",
@@ -155,7 +155,7 @@ window.SITE_DATA = {
       note: "Seasonal menus, hand-thrown stoneware, and Atlas herbal infusions photographed in directional north window light.",
       aspect: "landscape",
       ambient: "#978f80",
-      wall: { x: 750, y: 760, w: 278, h: 185, plane: 0 },
+      wall: { x: 555, y: 1015, w: 365, h: 244, plane: 0 },
       frames: [
         "photos/products/atlas-botanicals/01.jpg",
         "photos/products/atlas-botanicals/02.jpg",
@@ -173,7 +173,7 @@ window.SITE_DATA = {
       note: "Editorial portraits for an interior stylist launching an independent hospitality consultancy in Marrakech.",
       aspect: "portrait",
       ambient: "#8c8279",
-      wall: { x: 920, y: 110, w: 300, h: 375, plane: 1 },
+      wall: { x: 565, y: 30, w: 365, h: 456, plane: 1 },
       frames: [
         "photos/personal-brand/riad-host/01.jpg",
         "photos/personal-brand/riad-host/02.jpg",
@@ -191,7 +191,7 @@ window.SITE_DATA = {
       note: "Small-batch vessels and raw clay forms shot against limewash backdrops for a seasonal lookbook.",
       aspect: "portrait",
       ambient: "#9e978e",
-      wall: { x: 1520, y: 1120, w: 305, h: 380, plane: 1 },
+      wall: { x: 1555, y: 855, w: 375, h: 468, plane: 1 },
       frames: [
         "photos/products/tadelakt-and-clay/01.jpg",
         "photos/products/tadelakt-and-clay/02.jpg",
@@ -209,7 +209,7 @@ window.SITE_DATA = {
       note: "A long-table wedding dinner beneath lantern strings in a restored Medina courtyard as dusk settled over the rooftops.",
       aspect: "landscape",
       ambient: "#7a7570",
-      wall: { x: 375, y: 1150, w: 365, h: 243, plane: 1 },
+      wall: { x: 55, y: 945, w: 435, h: 290, plane: 1 },
       frames: [
         "photos/weddings/riad-courtyard-wedding/01.jpg",
         "photos/weddings/riad-courtyard-wedding/02.jpg",
@@ -227,7 +227,7 @@ window.SITE_DATA = {
       note: "Architects and modelmakers photographed mid-review for their new website and press kit.",
       aspect: "landscape",
       ambient: "#8f8d88",
-      wall: { x: 1960, y: 810, w: 385, h: 256, plane: 1 },
+      wall: { x: 1575, y: 530, w: 445, h: 296, plane: 1 },
       frames: [
         "photos/teams/gueliz-architects/01.jpg",
         "photos/teams/gueliz-architects/02.jpg",
@@ -245,7 +245,7 @@ window.SITE_DATA = {
       note: "Forty minutes outside the city walls, photographed in the last twenty minutes of amber light over stone dunes.",
       aspect: "portrait",
       ambient: "#9b8068",
-      wall: { x: 1980, y: 165, w: 325, h: 406, plane: 1 },
+      wall: { x: 1615, y: 25, w: 385, h: 480, plane: 1 },
       frames: [
         "photos/editorial/agafay-dusk/01.jpg",
         "photos/editorial/agafay-dusk/02.jpg",
@@ -263,7 +263,7 @@ window.SITE_DATA = {
       note: "Quiet, unforced headshots made on two natural backdrops with live tethered review during the session.",
       aspect: "portrait",
       ambient: "#91908c",
-      wall: { x: 1850, y: 470, w: 215, h: 268, plane: 0 },
+      wall: { x: 1380, y: 265, w: 295, h: 368, plane: 0 },
       frames: [
         "photos/portraits/studio-headshots/01.jpg",
         "photos/portraits/studio-headshots/02.jpg",
@@ -281,7 +281,7 @@ window.SITE_DATA = {
       note: "Poured concrete, raw cedar, and desert sun documented for an architectural monograph.",
       aspect: "portrait",
       ambient: "#a19485",
-      wall: { x: 1840, y: 1090, w: 205, h: 256, plane: 0 },
+      wall: { x: 1055, y: 940, w: 315, h: 394, plane: 0 },
       frames: [
         "photos/interiors/villa-ourika/01.jpg",
         "photos/interiors/villa-ourika/02.jpg",
@@ -299,7 +299,7 @@ window.SITE_DATA = {
       note: "Family portraits made at home in natural afternoon window light across three generations.",
       aspect: "portrait",
       ambient: "#8f867c",
-      wall: { x: 790, y: 270, w: 225, h: 280, plane: 0 },
+      wall: { x: 325, y: 295, w: 315, h: 394, plane: 0 },
       frames: [
         "photos/portraits/medina-portraits/01.jpg",
         "photos/portraits/medina-portraits/02.jpg",
