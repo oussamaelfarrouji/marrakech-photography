@@ -15,9 +15,12 @@
  *   arrow keys, and interactive click/drag viewfinder minimap
  */
 (function () {
-  const WORLD_W = 2080;
-  const WORLD_H = 1320;
-  const PLANE_DEPTHS = [0.72, 1.0, 1.28];
+  const BASE_W = 2080;
+  const BASE_H = 1320;
+  const SPACE_EXPAND = 1.12;
+  const WORLD_W = Math.round(BASE_W * SPACE_EXPAND);
+  const WORLD_H = Math.round(BASE_H * SPACE_EXPAND);
+  const PLANE_DEPTHS = [0.74, 1.0, 1.24];
 
   let rafId = null;
   let cleanupFns = [];
@@ -167,6 +170,7 @@
         item.card.classList.toggle('is-focused', isFoc);
       }
       viewport.classList.toggle('on-photo', focusedIndex >= 0);
+      stage.classList.toggle('has-focus', focusedIndex >= 0);
     }
 
     data.series.forEach((series, idx) => {
@@ -223,8 +227,8 @@
       card.appendChild(caption);
       stage.appendChild(card);
 
-      const centerX = w.x + w.w * 0.5;
-      const centerY = w.y + w.h * 0.5;
+      const centerX = (w.x + w.w * 0.5) * SPACE_EXPAND;
+      const centerY = (w.y + w.h * 0.5) * SPACE_EXPAND;
       cardEls.push({
         card,
         media,
@@ -407,13 +411,13 @@
       document.removeEventListener('mouseleave', onPointerLeave);
     });
 
-    // 2) Endless 2D Wheel / Trackpad Scrolling
+    // 2) Endless 2D Wheel / Trackpad Scrolling (calm, weighted glide)
     const onWheel = (e) => {
       if (isUiOverlayOpen()) return;
       e.preventDefault();
       pauseAutoDrift();
       markInteracted();
-      const mult = e.deltaMode === 1 ? 28 : e.deltaMode === 2 ? 400 : 1.15;
+      const mult = e.deltaMode === 1 ? 22 : e.deltaMode === 2 ? 320 : 0.72;
       targetCamX += e.deltaX * mult;
       targetCamY += e.deltaY * mult;
     };
@@ -428,7 +432,6 @@
 
     const onPointerDown = (e) => {
       if (isUiOverlayOpen()) return;
-      if (e.target === vfCanvas) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragActive = true;
       didDrag = false;
@@ -441,12 +444,11 @@
     };
 
     function computeWorldScale(vw, vh) {
-      // Keeps gallery density lush and gap-free across every screen size (13" laptop to 4K display)
-      // while ensuring viewport stays safely inside the 2080x1320 toroidal wrap period.
+      // Keeps gallery richly framed with subtle breathing space around every photo
       if (vw <= 700) {
-        return clamp(vw / 720, 0.52, 0.72);
+        return clamp(vw / 780, 0.48, 0.68);
       }
-      return Math.max(vw / 1380, vh / 860, 0.96);
+      return Math.max(vw / 1500, vh / 940, 0.9);
     }
 
     const onDragMove = (e) => {
@@ -572,6 +574,8 @@
       ambientCtx.globalAlpha = 1.0;
     }
 
+    let lastTickTime = performance.now();
+
     function tick() {
       frameCount++;
       const vw = window.innerWidth || 1440;
@@ -581,41 +585,46 @@
       const periodW = WORLD_W;
       const periodH = WORLD_H;
 
-      // Slow autonomous drift until user hovers a photo, scrolls, drags, or uses keys
+      // Frame-rate independent timing (keeps 120Hz ProMotion identical to 60Hz)
       const now = performance.now();
+      const dtScale = clamp((now - lastTickTime) / 16.6667, 0.2, 2.0);
+      lastTickTime = now;
+
+      // Calm, meditative autonomous drift until user hovers a photo, scrolls, drags, or uses keys
       const userScrollingOrHovered =
         focusedIndex >= 0 ||
         dragActive ||
         keysDown.size > 0 ||
         isUiOverlayOpen() ||
-        (lastUserActivity > 0 && now - lastUserActivity < 3200);
+        (lastUserActivity > 0 && now - lastUserActivity < 3600);
 
       const targetAuto = reducedMotion || userScrollingOrHovered ? 0 : 1;
-      autoDriftFactor = lerp(autoDriftFactor, targetAuto, targetAuto === 0 ? 0.18 : 0.03);
+      const autoBlend = 1 - Math.pow(1 - (targetAuto === 0 ? 0.14 : 0.022), dtScale);
+      autoDriftFactor = lerp(autoDriftFactor, targetAuto, autoBlend);
 
-      if (autoDriftFactor > 0.005) {
-        driftTime += 0.0045;
-        // Slow, hypnotic diagonal gallery float across all 3 depth planes
-        const driftVX = (0.58 + Math.sin(driftTime) * 0.18) * autoDriftFactor;
-        const driftVY = (-0.22 + Math.cos(driftTime * 0.7) * 0.14) * autoDriftFactor;
+      if (autoDriftFactor > 0.004) {
+        driftTime += 0.0012 * dtScale;
+        // Ultra-calm diagonal gallery float across all 3 depth planes
+        const driftVX = (0.16 + Math.sin(driftTime) * 0.05) * autoDriftFactor * dtScale;
+        const driftVY = (-0.065 + Math.cos(driftTime * 0.7) * 0.035) * autoDriftFactor * dtScale;
         targetCamX += driftVX;
         targetCamY += driftVY;
       }
 
-      // Smooth bounded 3-plane parallax cursor shift
-      const parallaxReachX = reducedMotion || isCoarsePointer ? 0 : 115;
-      const parallaxReachY = reducedMotion || isCoarsePointer ? 0 : 80;
-      const parallaxLerp = focusedIndex >= 0 ? 0.028 : 0.065;
+      // Gentle bounded 3-plane parallax cursor shift
+      const parallaxReachX = reducedMotion || isCoarsePointer ? 0 : 72;
+      const parallaxReachY = reducedMotion || isCoarsePointer ? 0 : 48;
+      const parallaxLerp = 1 - Math.pow(1 - (focusedIndex >= 0 ? 0.018 : 0.042), dtScale);
       smoothCursorX = lerp(smoothCursorX, cursorNX * parallaxReachX, parallaxLerp);
       smoothCursorY = lerp(smoothCursorY, cursorNY * parallaxReachY, parallaxLerp);
 
-      const keySpeed = 14;
+      const keySpeed = 9 * dtScale;
       if (keysDown.has('ArrowRight')) { targetCamX += keySpeed; pauseAutoDrift(); }
       if (keysDown.has('ArrowLeft')) { targetCamX -= keySpeed; pauseAutoDrift(); }
       if (keysDown.has('ArrowDown')) { targetCamY += keySpeed; pauseAutoDrift(); }
       if (keysDown.has('ArrowUp')) { targetCamY -= keySpeed; pauseAutoDrift(); }
 
-      const smooth = dragActive ? 0.28 : 0.088;
+      const smooth = 1 - Math.pow(1 - (dragActive ? 0.22 : 0.055), dtScale);
       camX = lerp(camX, targetCamX, smooth);
       camY = lerp(camY, targetCamY, smooth);
 
