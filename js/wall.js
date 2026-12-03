@@ -65,12 +65,15 @@
       const rect = textEl.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
 
+      const padX = 12;
+      const padY = 8;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const canvas = document.createElement('canvas');
-      canvas.width = Math.ceil(rect.width * dpr);
-      canvas.height = Math.ceil(rect.height * dpr);
+      canvas.width = Math.ceil((rect.width + padX * 2) * dpr);
+      canvas.height = Math.ceil((rect.height + padY * 2) * dpr);
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
+      ctx.translate(padX, padY);
 
       const cs = getComputedStyle(textEl);
       const fontSize = parseFloat(cs.fontSize);
@@ -313,14 +316,12 @@
       });
     });
 
-    // 5. Crisp Luminous Editorial Wordmark + subtle bottom scrim (above drifting planes, softens on card focus)
-    const bottomScrim = document.createElement('div');
-    bottomScrim.className = 'wall-bottom-scrim';
-    bottomScrim.setAttribute('aria-hidden', 'true');
-    stage.appendChild(bottomScrim);
-
+    // 5. Transparent Frosted-Glass Wordmark — refracts and changes color with every photo passing behind it
     const wordmarkWrap = document.createElement('div');
     wordmarkWrap.className = 'wordmark-wrap';
+    const wordmarkGlass = document.createElement('div');
+    wordmarkGlass.className = 'wordmark-glass';
+    wordmarkGlass.setAttribute('aria-hidden', 'true');
     const wordmarkText = document.createElement('h1');
     wordmarkText.className = 'wordmark-text';
     data.studio.wordmarkLines.forEach((line) => {
@@ -328,16 +329,12 @@
       span.textContent = line;
       wordmarkText.appendChild(span);
     });
-    const wordmarkSub = document.createElement('p');
-    wordmarkSub.className = 'wordmark-sub';
-    const curLang = (document.documentElement.dataset.lang || document.documentElement.lang || "en").slice(0, 2);
-    const curPack = window.SITE_I18N && window.SITE_I18N.getPack ? window.SITE_I18N.getPack(curLang) : null;
-    wordmarkSub.textContent = (curPack && curPack.common && curPack.common.serviceArea) || data.studio.locationNote || 'Marrakech, Morocco';
+    wordmarkWrap.appendChild(wordmarkGlass);
     wordmarkWrap.appendChild(wordmarkText);
-    wordmarkWrap.appendChild(wordmarkSub);
     stage.appendChild(wordmarkWrap);
 
     container.appendChild(viewport);
+    buildWordmarkMask(wordmarkText, wordmarkGlass, data.studio.wordmarkLines);
 
     // Trigger darkroom exposure reveal right after mount
     if (!reducedMotion) {

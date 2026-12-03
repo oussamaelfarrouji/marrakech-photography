@@ -38,13 +38,11 @@ const SITE_CONFIG = {
 
     airbnbServices: {
       title: "Marrakech landmarks portraits by Oussama",
-      // Optional: paste your direct Airbnb Services listing URL here when ready
-      url: ""
+      url: "https://www.airbnb.com/services/7203155?viralityEntryPoint=179&s=76"
     },
     airbnbExperiences: {
       title: "Capture Marrakech: A Guided Photo Tour",
-      // Optional: paste your direct Airbnb Experiences listing URL here when ready
-      url: ""
+      url: "https://www.airbnb.com/experiences/6791414"
     }
   },
 

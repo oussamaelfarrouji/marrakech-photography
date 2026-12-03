@@ -436,42 +436,38 @@ body.menu-open .menu-icon .line-2 {
   font-weight: 400;
 }
 
-/* Subtle bottom atmospheric scrim so bottom wordmark & dock stay razor-sharp over any photo */
-.wall-bottom-scrim {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  height: 220px;
-  z-index: 6;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(10, 9, 8, 0.56) 0%,
-    rgba(10, 9, 8, 0.24) 48%,
-    rgba(10, 9, 8, 0) 100%
-  );
-  transition: opacity 0.35s ease;
-}
-
-.wall-stage.has-focus .wall-bottom-scrim {
-  opacity: 0.4;
-}
-
-/* Crisp Editorial Wordmark — never sliced by drifting photos; smoothly dims when a card is focused */
+/* Transparent Blurry Frosted-Glass Wordmark — pure translucent glass that shifts with photos passing behind it */
 .wordmark-wrap {
   position: fixed;
   inset-inline-start: 28px;
-  bottom: 26px;
-  z-index: 7;
+  bottom: 22px;
+  z-index: 6;
   pointer-events: none;
   user-select: none;
-  max-width: min(58vw, 680px);
-  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+  filter: drop-shadow(0 2px 18px rgba(0, 0, 0, 0.14));
+  transition: opacity 0.35s var(--ease-out);
 }
 
 .wall-stage.has-focus .wordmark-wrap {
-  opacity: 0.18;
-  transform: translateY(4px);
+  opacity: 0.45;
+}
+
+.wordmark-glass {
+  position: absolute;
+  inset: -8px -12px;
+  backdrop-filter: blur(22px) saturate(1.48) brightness(1.22);
+  -webkit-backdrop-filter: blur(22px) saturate(1.48) brightness(1.22);
+  background: rgba(255, 255, 255, 0.17);
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.wordmark-glass.is-ready {
+  opacity: 1;
 }
 
 .wordmark-text {
@@ -482,26 +478,14 @@ body.menu-open .menu-icon .line-2 {
   font-family: var(--font-display);
   font-variation-settings: "opsz" 96;
   font-weight: 800;
-  font-size: clamp(32px, 5vw, 74px);
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  color: rgba(255, 255, 255, 0.96);
-  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.38);
+  font-size: clamp(46px, 8.6vw, 134px);
+  line-height: 0.84;
+  letter-spacing: -0.046em;
+  color: transparent;
 }
 
 .wordmark-text span {
   display: block;
-}
-
-.wordmark-sub {
-  margin: 10px 0 0;
-  font-family: var(--font-sans);
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 /* Reduced motion & mobile wall hint */
@@ -3211,12 +3195,12 @@ body.menu-open .floating-wa {
 
   .wordmark-wrap {
     inset-inline-start: 18px;
-    bottom: 78px;
+    bottom: 74px;
     max-width: calc(100vw - 36px);
   }
 
   .wordmark-text {
-    font-size: clamp(28px, 8.5vw, 44px);
+    font-size: clamp(38px, 11vw, 56px);
   }
 
   .wall-bottom-dock {
