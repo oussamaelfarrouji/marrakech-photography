@@ -59,7 +59,7 @@ function buildJsonLd(lang, route, meta, pack) {
     "@id": `${SITE_URL}/#business`,
     name: cfg.brand.name,
     url: `${SITE_URL}/`,
-    image: `${SITE_URL}/photos/interiors/riad-dar-el-bacha/01.jpg`,
+    image: `${SITE_URL}/photos/editorial/velvet-tailoring/01.jpg`,
     telephone: cfg.contact.whatsappDisplay,
     email: cfg.contact.email,
     address: {
@@ -145,7 +145,7 @@ function renderHtmlPage({ outRelPath, lang, route, title, description, ogImage, 
   const dir = pack.dir || "ltr";
   const rootPrefix = rootPrefixFor(outRelPath);
   const canonical = canonicalFor(lang || "en", route);
-  const ogImgAbs = ogImage ? `${SITE_URL}/${ogImage.replace(/^\/+/, "")}` : `${SITE_URL}/photos/interiors/riad-dar-el-bacha/01.jpg`;
+  const ogImgAbs = ogImage ? `${SITE_URL}/${ogImage.replace(/^\/+/, "")}` : `${SITE_URL}/photos/editorial/velvet-tailoring/01.jpg`;
   const isHome = route === "/";
 
   const hreflangs = LANGS.map(
@@ -350,7 +350,7 @@ registerPage({
   route: "/",
   title: enPack.home.seoTitle,
   description: enPack.home.seoDesc,
-  ogImage: "photos/interiors/riad-dar-el-bacha/01.jpg",
+  ogImage: "photos/editorial/velvet-tailoring/01.jpg",
   includeInSitemap: false, // canonical is /en/
   staticMainHtml: `    <section class="sub-container">
       <h1>${esc(cfg.brand.name)} — ${esc(cfg.brand.serviceArea)}</h1>
@@ -371,7 +371,7 @@ for (const lang of LANGS) {
     route: "/",
     title: pack.home.seoTitle,
     description: pack.home.seoDesc,
-    ogImage: "photos/interiors/riad-dar-el-bacha/01.jpg",
+    ogImage: "photos/editorial/velvet-tailoring/01.jpg",
     staticMainHtml: `    <section class="sub-container">
       <h1>${esc(cfg.brand.name)}</h1>
       <p>${esc(pack.home.seoDesc)}</p>
@@ -429,7 +429,7 @@ for (const lang of LANGS) {
     route: "/services",
     title: pack.servicesPage.seoTitle,
     description: pack.servicesPage.seoDesc,
-    ogImage: "photos/weddings/palmeraie-vows/01.jpg",
+    ogImage: "photos/portraits/golden-hour-terrace/02.jpg",
     faqs: pack.servicesPage.faqs,
     breadcrumbs: [
       { name: pack.nav.wall, url: homeUrl },
@@ -476,7 +476,7 @@ for (const lang of LANGS) {
     route: "/locations",
     title: pack.locationsPage.seoTitle,
     description: pack.locationsPage.seoDesc,
-    ogImage: "photos/editorial/agafay-dusk/01.jpg",
+    ogImage: "photos/portraits/red-fez-portraits/01.jpg",
     breadcrumbs: [
       { name: pack.nav.wall, url: homeUrl },
       { name: pack.nav.locations, url: canonicalFor(lang, "/locations") }
@@ -582,7 +582,7 @@ for (const lang of LANGS) {
     route: "/book-a-shoot",
     title: pack.booking.seoTitle,
     description: pack.booking.seoDesc,
-    ogImage: "photos/weddings/palmeraie-vows/01.jpg",
+    ogImage: "photos/portraits/golden-hour-terrace/02.jpg",
     breadcrumbs: [
       { name: pack.nav.wall, url: homeUrl },
       { name: pack.nav.book, url: canonicalFor(lang, "/book-a-shoot") }

@@ -9,7 +9,7 @@
       category: "Locations",
       date: "2026-03-12",
       readTime: 6,
-      hero: "photos/interiors/riad-dar-el-bacha/01.jpg",
+      hero: "photos/portraits/golden-hour-terrace/02.jpg",
       relatedServices: ["couple-photoshoots", "portrait-photography", "travel-photography"],
       relatedLocations: ["marrakech-medina", "agafay-desert", "palmeraie", "marrakech-gardens-and-palaces"],
       en: {
@@ -58,7 +58,7 @@
       category: "Couples",
       date: "2026-03-04",
       readTime: 5,
-      hero: "photos/weddings/palmeraie-vows/01.jpg",
+      hero: "photos/couples/candlelit-couples/01.jpg",
       relatedServices: ["couple-photoshoots", "proposal-photography"],
       relatedLocations: ["marrakech-medina", "agafay-desert", "palmeraie"],
       en: {
@@ -104,7 +104,7 @@
       category: "Light & Timing",
       date: "2026-02-24",
       readTime: 4,
-      hero: "photos/editorial/agafay-dusk/02.jpg",
+      hero: "photos/portraits/red-fez-portraits/01.jpg",
       relatedServices: ["couple-photoshoots", "portrait-photography", "family-photography"],
       relatedLocations: ["marrakech-medina", "agafay-desert", "marrakech-gardens-and-palaces"],
       en: {
@@ -147,7 +147,7 @@
       category: "Preparation",
       date: "2026-02-15",
       readTime: 5,
-      hero: "photos/personal-brand/riad-host/01.jpg",
+      hero: "photos/editorial/velvet-tailoring/01.jpg",
       relatedServices: ["couple-photoshoots", "maternity-photography", "portrait-photography", "family-photography"],
       relatedLocations: ["marrakech-medina", "agafay-desert", "marrakech-gardens-and-palaces"],
       en: {
@@ -193,7 +193,7 @@
       category: "Locations",
       date: "2026-02-05",
       readTime: 5,
-      hero: "photos/editorial/agafay-dusk/01.jpg",
+      hero: "photos/editorial/champagne-velvet-muse/02.jpg",
       relatedServices: ["couple-photoshoots", "proposal-photography", "maternity-photography"],
       relatedLocations: ["agafay-desert", "atlas-mountains"],
       en: {
@@ -236,7 +236,7 @@
       category: "Weddings",
       date: "2026-01-26",
       readTime: 6,
-      hero: "photos/weddings/riad-courtyard-wedding/01.jpg",
+      hero: "photos/events/marrakech-soiree/01.jpg",
       relatedServices: ["wedding-photography", "couple-photoshoots"],
       relatedLocations: ["palmeraie", "marrakech-medina", "agafay-desert"],
       en: {
@@ -279,7 +279,7 @@
       category: "Maternity",
       date: "2026-01-17",
       readTime: 4,
-      hero: "photos/interiors/villa-ourika/01.jpg",
+      hero: "photos/personal-brand/emerald-ivory/02.jpg",
       relatedServices: ["maternity-photography", "couple-photoshoots"],
       relatedLocations: ["palmeraie", "marrakech-gardens-and-palaces", "agafay-desert"],
       en: {
@@ -322,7 +322,7 @@
       category: "Locations",
       date: "2026-01-08",
       readTime: 5,
-      hero: "photos/editorial/agafay-dusk/04.jpg",
+      hero: "photos/portraits/moorish-arch-duo/01.jpg",
       relatedServices: ["travel-photography", "wedding-photography", "couple-photoshoots"],
       relatedLocations: ["marrakech-medina", "agafay-desert", "atlas-mountains", "essaouira", "ourika-valley"],
       en: {
@@ -365,7 +365,7 @@
       category: "Preparation",
       date: "2025-12-20",
       readTime: 4,
-      hero: "photos/personal-brand/atelier-founder/02.jpg",
+      hero: "photos/portraits/banquette-rose/02.jpg",
       relatedServices: ["portrait-photography", "couple-photoshoots", "family-photography", "commercial-photography"],
       relatedLocations: ["marrakech-medina", "palmeraie"],
       en: {
@@ -408,7 +408,7 @@
       category: "Proposals",
       date: "2025-12-09",
       readTime: 5,
-      hero: "photos/weddings/palmeraie-vows/02.jpg",
+      hero: "photos/couples/candlelit-couples/03.jpg",
       relatedServices: ["proposal-photography", "couple-photoshoots"],
       relatedLocations: ["agafay-desert", "palmeraie", "marrakech-gardens-and-palaces"],
       en: {

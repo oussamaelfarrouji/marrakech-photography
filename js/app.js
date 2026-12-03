@@ -157,7 +157,7 @@
         <div class="editorial-two-col">
           <article class="media-tile">
             <div class="media-tile-img">
-              <img src="${asset("photos/personal-brand/riad-host/01.jpg")}" alt="${svc.title}" loading="lazy" />
+              <img src="${asset("photos/portraits/red-fez-portraits/01.jpg")}" alt="${svc.title}" loading="lazy" />
             </div>
             <div class="media-tile-meta"><span>${pack.home.airbnbServicesLabel}</span></div>
             <h3 class="editorial-h3">${svc.title}</h3>
@@ -167,7 +167,7 @@
 
           <article class="media-tile">
             <div class="media-tile-img">
-              <img src="${asset("photos/interiors/riad-dar-el-bacha/01.jpg")}" alt="${exp.title}" loading="lazy" />
+              <img src="${asset("photos/portraits/golden-hour-terrace/02.jpg")}" alt="${exp.title}" loading="lazy" />
             </div>
             <div class="media-tile-meta"><span>${pack.home.airbnbExpLabel}</span></div>
             <h3 class="editorial-h3">${exp.title}</h3>
@@ -1143,8 +1143,8 @@
               <p class="editorial-sub">${a.philosophyText}</p>
             </div>
             <div class="editorial-two-col" style="gap:20px;">
-              <div class="media-tile-img is-tall"><img src="${asset("photos/editorial/agafay-dusk/01.jpg")}" alt="Marrakech and Agafay light" loading="lazy" /></div>
-              <div class="media-tile-img is-tall"><img src="${asset("photos/interiors/riad-dar-el-bacha/02.jpg")}" alt="Marrakech Medina courtyard light" loading="lazy" /></div>
+              <div class="media-tile-img is-tall"><img src="${asset("photos/personal-brand/vintage-library-notes/01.jpg")}" alt="Marrakech evening salon light" loading="lazy" /></div>
+              <div class="media-tile-img is-tall"><img src="${asset("photos/portraits/moorish-arch-duo/01.jpg")}" alt="Marrakech Medina arch light" loading="lazy" /></div>
             </div>
           </div>
         </section>
