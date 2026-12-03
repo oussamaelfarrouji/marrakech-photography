@@ -1018,8 +1018,12 @@
 
   const exported = { SERVICES, LOCATIONS };
   if (typeof module !== "undefined" && module.exports) {
+    try {
+      require("./content-i18n.js").applyToContent(exported);
+    } catch (_) {}
     module.exports = exported;
   } else {
     root.SITE_CONTENT = exported;
+    if (root.SITE_CONTENT_I18N) root.SITE_CONTENT_I18N.applyToContent(exported);
   }
 })(typeof window !== "undefined" ? window : globalThis);

@@ -17,24 +17,34 @@
   const PAGE_ROUTE = body.dataset.route || "/";
   const PAGE_LANG = body.dataset.lang || "en";
 
-  // Resolve active UI language (SEO pages keep their URL lang; extra UI langs like ES/DE/IT/PT/ZH persist in localStorage)
+  const SUPPORTED_LANGS = cfg.i18n.seoLanguages || ["en", "fr", "ar", "es", "de", "it", "pt", "zh"];
+
+  // Resolve active UI language directly from the dedicated SEO page URL tree (/en/, /fr/, /ar/, /es/, /de/, /it/, /pt/, /zh/)
   function resolveActiveLang() {
-    let stored = null;
-    try {
-      stored = localStorage.getItem("mp_lang");
-    } catch (_) {}
-    if (PAGE_LANG === "fr" || PAGE_LANG === "ar") {
+    if (PAGE_LANG && SUPPORTED_LANGS.includes(PAGE_LANG)) {
       return PAGE_LANG;
     }
-    if (stored && i18n.I18N[stored] && stored !== "fr" && stored !== "ar") {
-      return stored;
-    }
-    return PAGE_LANG || "en";
+    return cfg.i18n.defaultLang || "en";
   }
 
   let activeLang = resolveActiveLang();
   let pack = i18n.getPack(activeLang);
   let contentLang = i18n.getContentLang(activeLang);
+
+  function locSeries(s) {
+    return i18n.localizeSeries ? i18n.localizeSeries(s, activeLang) : Object.assign({}, s, { categoryLabel: s.category });
+  }
+
+  function locCategory(cat) {
+    return i18n.localizeCategory ? i18n.localizeCategory(cat, activeLang) : cat;
+  }
+
+  function airbnbHref(kind) {
+    const item = kind === "experiences" ? cfg.integrations.airbnbExperiences : cfg.integrations.airbnbServices;
+    if (item && item.url) return item.url;
+    const section = kind === "experiences" ? "experiences" : "services";
+    return `https://www.airbnb.com/s/Marrakech--Morocco/${section}?query=${encodeURIComponent(item ? item.title : "Marrakech photography")}`;
+  }
 
   // Global asset and clean SEO URL helpers shared with wall.js & viewer.js
   window.MP_ASSET = function (path) {
@@ -45,7 +55,7 @@
 
   window.MP_URL = function (route, targetLang, queryStr) {
     const langCode = targetLang || activeLang;
-    const seoTree = langCode === "fr" || langCode === "ar" ? langCode : "en";
+    const seoTree = SUPPORTED_LANGS.includes(langCode) ? langCode : "en";
     const clean = (route || "/").replace(/^\/+|\/+$/g, "");
     const suffix = clean ? `${seoTree}/${clean}/` : `${seoTree}/`;
     return ROOT + suffix + (queryStr ? `?${queryStr}` : "");
@@ -61,6 +71,7 @@
 
   function applyDirection() {
     document.documentElement.lang = pack.htmlLang || activeLang;
+    document.documentElement.dataset.lang = activeLang;
     document.documentElement.dir = pack.dir || "ltr";
   }
 
@@ -138,42 +149,51 @@
   function renderAirbnbSection() {
     const svc = cfg.integrations.airbnbServices;
     const exp = cfg.integrations.airbnbExperiences;
-    const svcLink = svc.url
-      ? `<a href="${svc.url}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="airbnb_services_click">${pack.home.airbnbServicesCta} &#8599;</a>`
-      : `<a href="${WA.quickUrl(pack, `Airbnb Services: ${svc.title}`)}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="airbnb_services_click">${pack.home.airbnbServicesFallbackCta} &#8599;</a>`;
-    const expLink = exp.url
-      ? `<a href="${exp.url}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="airbnb_experiences_click">${pack.home.airbnbExpCta} &#8599;</a>`
-      : `<a href="${WA.quickUrl(pack, `Airbnb Experiences: ${exp.title}`)}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="airbnb_experiences_click">${pack.home.airbnbServicesFallbackCta} &#8599;</a>`;
+    const svcUrl = airbnbHref("services");
+    const expUrl = airbnbHref("experiences");
+    const airbnbIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c-1.7 0-3.1 1.1-4.1 2.9L3.3 13.7c-1.2 2.2-1 4.8.6 6.4 1.2 1.2 2.8 1.7 4.4 1.5 1.4-.2 2.6-.9 3.7-2 1.1 1.1 2.3 1.8 3.7 2 1.6.2 3.2-.3 4.4-1.5 1.6-1.6 1.8-4.2.6-6.4L16.1 5.1c-1-1.8-2.4-2.9-4.1-2.9zm0 14.3c-1.3-1.4-2.1-2.7-2.1-3.9 0-1.1.9-2 2.1-2s2.1.9 2.1 2c0 1.2-.8 2.5-2.1 3.9z"/></svg>`;
 
     return `
       <section class="editorial-band" id="experiences">
-        <div class="editorial-eyebrow">${pack.home.airbnbEyebrow}</div>
-        <div class="editorial-band-head">
-          <div>
-            <h2 class="editorial-h2">${pack.home.airbnbTitle}</h2>
-            <p class="editorial-sub">${pack.home.airbnbLead}</p>
+        <div class="airbnb-spotlight">
+          <div class="airbnb-spotlight-head">
+            <div>
+              <div class="airbnb-brand-badge">${airbnbIcon}<span>${pack.home.airbnbEyebrow}</span></div>
+              <h2 class="editorial-h2">${pack.home.airbnbTitle}</h2>
+              <p class="editorial-sub">${pack.home.airbnbLead}</p>
+            </div>
           </div>
-        </div>
-        <div class="editorial-two-col">
-          <article class="media-tile">
-            <div class="media-tile-img">
-              <img src="${asset("photos/portraits/red-fez-portraits/01.jpg")}" alt="${svc.title}" loading="lazy" />
-            </div>
-            <div class="media-tile-meta"><span>${pack.home.airbnbServicesLabel}</span></div>
-            <h3 class="editorial-h3">${svc.title}</h3>
-            <p class="media-tile-desc">${pack.home.airbnbServicesDesc}</p>
-            <div>${svcLink}</div>
-          </article>
+          <div class="airbnb-grid">
+            <article class="airbnb-card">
+              <div class="airbnb-card-media">
+                <img src="${asset("photos/portraits/red-fez-portraits/01.jpg")}" alt="${svc.title}" loading="lazy" />
+                <span class="airbnb-card-pill">${pack.home.airbnbServicesLabel}</span>
+              </div>
+              <div class="airbnb-card-body">
+                <h3 class="airbnb-card-title">${svc.title}</h3>
+                <p class="airbnb-card-desc">${pack.home.airbnbServicesDesc}</p>
+                <div class="airbnb-card-actions">
+                  <a href="${svcUrl}" target="_blank" rel="noopener noreferrer" class="airbnb-btn" data-track="airbnb_services_click">${airbnbIcon}<span>${pack.home.airbnbServicesCta}</span><span aria-hidden="true">&#8599;</span></a>
+                  <a href="${WA.quickUrl(pack, `Airbnb Services: ${svc.title}`)}" target="_blank" rel="noopener noreferrer" class="airbnb-btn-secondary" data-track="whatsapp_click" data-track-label="Airbnb Services WA">${pack.home.airbnbServicesFallbackCta} &#8599;</a>
+                </div>
+              </div>
+            </article>
 
-          <article class="media-tile">
-            <div class="media-tile-img">
-              <img src="${asset("photos/portraits/golden-hour-terrace/02.jpg")}" alt="${exp.title}" loading="lazy" />
-            </div>
-            <div class="media-tile-meta"><span>${pack.home.airbnbExpLabel}</span></div>
-            <h3 class="editorial-h3">${exp.title}</h3>
-            <p class="media-tile-desc">${pack.home.airbnbExpDesc}</p>
-            <div>${expLink}</div>
-          </article>
+            <article class="airbnb-card">
+              <div class="airbnb-card-media">
+                <img src="${asset("photos/portraits/golden-hour-terrace/02.jpg")}" alt="${exp.title}" loading="lazy" />
+                <span class="airbnb-card-pill">${pack.home.airbnbExpLabel}</span>
+              </div>
+              <div class="airbnb-card-body">
+                <h3 class="airbnb-card-title">${exp.title}</h3>
+                <p class="airbnb-card-desc">${pack.home.airbnbExpDesc}</p>
+                <div class="airbnb-card-actions">
+                  <a href="${expUrl}" target="_blank" rel="noopener noreferrer" class="airbnb-btn" data-track="airbnb_experiences_click">${airbnbIcon}<span>${pack.home.airbnbExpCta}</span><span aria-hidden="true">&#8599;</span></a>
+                  <a href="${WA.quickUrl(pack, `Airbnb Experiences: ${exp.title}`)}" target="_blank" rel="noopener noreferrer" class="airbnb-btn-secondary" data-track="whatsapp_click" data-track-label="Airbnb Experiences WA">${pack.home.airbnbServicesFallbackCta} &#8599;</a>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
       </section>`;
   }
@@ -239,9 +259,9 @@
               <li><a href="mailto:${cfg.contact.email}">${cfg.contact.email}</a></li>
               <li><a href="${cfg.contact.instagramUrl}" target="_blank" rel="noopener noreferrer" data-track="instagram_click">Instagram (${cfg.contact.instagramHandle}) &#8599;</a></li>
               ${gUrl ? `<li><a href="${gUrl}" target="_blank" rel="noopener noreferrer" data-track="google_business_click">Google Business Profile &#8599;</a></li>` : ""}
-              ${svc.url ? `<li><a href="${svc.url}" target="_blank" rel="noopener noreferrer" data-track="airbnb_services_click">Airbnb: ${svc.title} &#8599;</a></li>` : `<li><span>Airbnb: ${svc.title}</span></li>`}
-              ${exp.url ? `<li><a href="${exp.url}" target="_blank" rel="noopener noreferrer" data-track="airbnb_experiences_click">Airbnb: ${exp.title} &#8599;</a></li>` : `<li><span>Airbnb: ${exp.title}</span></li>`}
-              <li style="color:var(--ink-muted);padding-top:4px;">${cfg.brand.serviceArea}</li>
+              <li style="padding-top:4px;"><a href="${airbnbHref("services")}" target="_blank" rel="noopener noreferrer" class="footer-airbnb-link" data-track="airbnb_services_click">Airbnb: ${svc.title} &#8599;</a></li>
+              <li><a href="${airbnbHref("experiences")}" target="_blank" rel="noopener noreferrer" class="footer-airbnb-link" data-track="airbnb_experiences_click">Airbnb: ${exp.title} &#8599;</a></li>
+              <li style="color:var(--ink-muted);padding-top:4px;">${pack.common.serviceArea}</li>
             </ul>
           </div>
         </div>
@@ -342,19 +362,7 @@
           try {
             localStorage.setItem("mp_lang", chosen);
           } catch (_) {}
-          const meta = cfg.i18n.languages.find((l) => l.code === chosen);
-          const targetSeo = meta ? meta.seoTree : "en";
-          const currentSeo = PAGE_LANG === "fr" || PAGE_LANG === "ar" ? PAGE_LANG : "en";
-          if (targetSeo !== currentSeo || PAGE_ROUTE === "/") {
-            location.href = url(PAGE_ROUTE, "", chosen);
-          } else {
-            activeLang = chosen;
-            pack = i18n.getPack(activeLang);
-            contentLang = i18n.getContentLang(activeLang);
-            langSwitcher.classList.remove("is-open");
-            hydrateChromeAndMenu();
-            renderPage();
-          }
+          location.href = url(PAGE_ROUTE, "", chosen);
         });
       });
     }
@@ -406,6 +414,7 @@
         <a href="mailto:${cfg.contact.email}" class="text-link">${cfg.contact.email}</a>
         <p class="menu-location-note">${cfg.brand.serviceArea}</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="${airbnbHref("services")}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-airbnb" data-track="airbnb_services_click">Airbnb &#8599;</a>
           <a href="${cfg.contact.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="instagram_click">Instagram &#8599;</a>
           ${cfg.integrations.googleBusinessUrl ? `<a href="${cfg.integrations.googleBusinessUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="google_business_click">Google &#8599;</a>` : ""}
         </div>
@@ -443,13 +452,26 @@
     // 1. Mount the exact preserved endless 3-plane Wall
     window.Wall.mount(appEl);
 
-    // 2. Subtle bottom-center frosted pill to open the extended editorial studio overview
+    // 2. Bottom-right Wall Action Dock: Highlighted Airbnb pill + Explore Studio pill (zero overlap with wordmark)
+    const dock = document.createElement("div");
+    dock.className = "wall-bottom-dock";
+    dock.id = "wall-bottom-dock";
+
+    const airbnbWallBtn = document.createElement("button");
+    airbnbWallBtn.type = "button";
+    airbnbWallBtn.className = "wall-airbnb-pill";
+    airbnbWallBtn.id = "wall-airbnb-pill";
+    airbnbWallBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c-1.7 0-3.1 1.1-4.1 2.9L3.3 13.7c-1.2 2.2-1 4.8.6 6.4 1.2 1.2 2.8 1.7 4.4 1.5 1.4-.2 2.6-.9 3.7-2 1.1 1.1 2.3 1.8 3.7 2 1.6.2 3.2-.3 4.4-1.5 1.6-1.6 1.8-4.2.6-6.4L16.1 5.1c-1-1.8-2.4-2.9-4.1-2.9zm0 14.3c-1.3-1.4-2.1-2.7-2.1-3.9 0-1.1.9-2 2.1-2s2.1.9 2.1 2c0 1.2-.8 2.5-2.1 3.9z"/></svg><span>${pack.nav.airbnbPill || "Airbnb"}</span>`;
+    dock.appendChild(airbnbWallBtn);
+
     const exploreBtn = document.createElement("button");
     exploreBtn.type = "button";
     exploreBtn.className = "wall-explore-pill";
     exploreBtn.id = "wall-explore-pill";
     exploreBtn.innerHTML = `<span>${pack.nav.exploreStudio}</span><span aria-hidden="true">&darr;</span>`;
-    appEl.appendChild(exploreBtn);
+    dock.appendChild(exploreBtn);
+
+    appEl.appendChild(dock);
 
     // 3. Extended editorial homepage sheet (Selected Work, Services, About, Locations, Google, Airbnb, Journal, WhatsApp CTA, Footer)
     const sheet = document.createElement("div");
@@ -478,21 +500,24 @@
           </div>
           <div class="work-grid">
             ${selectedSeries
-              .map(
-                (s) => `
+              .map((raw) => {
+                const s = locSeries(raw);
+                return `
               <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
                 <div class="work-card-img-wrap">
                   <img src="${asset(s.frames[0])}" alt="${s.title} — ${s.location}" loading="lazy" />
                 </div>
                 <div class="work-card-caption">
                   <span class="work-card-name">${s.title}</span>
-                  <span class="work-card-sub">${s.category}, ${s.year}</span>
+                  <span class="work-card-sub">${s.categoryLabel}, ${s.year}</span>
                 </div>
-              </a>`
-              )
+              </a>`;
+              })
               .join("")}
           </div>
         </section>
+
+        ${renderAirbnbSection()}
 
         <!-- Photography Services -->
         <section class="editorial-band">
@@ -564,7 +589,6 @@
         </section>
 
         ${renderGoogleSection()}
-        ${renderAirbnbSection()}
 
         <!-- Featured Journal -->
         <section class="editorial-band">
@@ -594,24 +618,36 @@
           </div>
         </section>
 
+        ${renderAirbnbSection()}
         ${renderWhatsappCtaBand()}
         ${renderFooter()}
       </div>
     `;
     appEl.appendChild(sheet);
 
-    const setExplore = (open) => {
+    const setExplore = (open, scrollTargetId) => {
       body.classList.toggle("explore-open", open);
       sheet.setAttribute("aria-hidden", open ? "false" : "true");
-      if (open) sheet.scrollTop = 0;
+      if (open) {
+        if (scrollTargetId) {
+          const el = sheet.querySelector(`#${scrollTargetId}`);
+          if (el) {
+            setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+            return;
+          }
+        }
+        sheet.scrollTop = 0;
+      }
     };
 
     exploreBtn.addEventListener("click", () => setExplore(true));
+    airbnbWallBtn.addEventListener("click", () => setExplore(true, "experiences"));
     sheet.querySelector("#close-explore-sheet").addEventListener("click", () => setExplore(false));
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && body.classList.contains("explore-open")) setExplore(false);
     });
     if (location.hash === "#explore") setExplore(true);
+    if (location.hash === "#experiences") setExplore(true, "experiences");
   }
 
   /* ------------------------------------------------------------------
@@ -639,7 +675,7 @@
       .map(
         (c) => `
         <button type="button" class="filter-pill ${workState.category === c ? "is-active" : ""}" data-cat="${c}">
-          ${c}<sup>${counts[c]}</sup>
+          ${locCategory(c)}<sup>${counts[c]}</sup>
         </button>`
       )
       .join("");
@@ -648,31 +684,33 @@
       workState.view === "grid"
         ? `<div class="work-grid">
             ${filtered
-              .map(
-                (s) => `
+              .map((raw) => {
+                const s = locSeries(raw);
+                return `
               <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
                 <div class="work-card-img-wrap">
                   <img src="${asset(s.frames[0])}" alt="${s.title} — ${s.location}" loading="lazy" />
                 </div>
                 <div class="work-card-caption">
                   <span class="work-card-name">${s.title}</span>
-                  <span class="work-card-sub">${s.category}, ${s.year}</span>
+                  <span class="work-card-sub">${s.categoryLabel}, ${s.year}</span>
                 </div>
-              </a>`
-              )
+              </a>`;
+              })
               .join("")}
           </div>`
         : `<div class="work-index" id="work-index">
             ${filtered
-              .map(
-                (s) => `
+              .map((raw) => {
+                const s = locSeries(raw);
+                return `
               <a href="${url(`/work/${s.slug}`)}" class="index-row" data-cover="${asset(s.frames[0])}" data-aspect="${s.aspect}">
                 <span class="index-title">${s.title}</span>
-                <span class="index-cell index-cat">${s.category}</span>
+                <span class="index-cell index-cat">${s.categoryLabel}</span>
                 <span class="index-cell index-client">${s.client}</span>
                 <span class="index-cell index-year">${s.year}</span>
-              </a>`
-              )
+              </a>`;
+              })
               .join("")}
           </div>`;
 
@@ -688,6 +726,7 @@
           </div>
         </div>
         ${bodyHtml}
+        ${renderAirbnbSection()}
         ${renderWhatsappCtaBand()}
         ${renderFooter()}
       </section>
@@ -741,8 +780,8 @@
   function renderSeries(appEl, slug) {
     const idx = data.series.findIndex((s) => s.slug === slug);
     if (idx < 0) return render404(appEl);
-    const series = data.series[idx];
-    const nextSeries = data.series[(idx + 1) % data.series.length];
+    const series = locSeries(data.series[idx]);
+    const nextSeries = locSeries(data.series[(idx + 1) % data.series.length]);
     if (Track) Track.event("portfolio_view", { series_slug: series.slug });
 
     appEl.innerHTML = `
@@ -756,7 +795,7 @@
           <h1 class="display-title series-title">${series.title}</h1>
           <div class="series-details">
             <dl class="series-meta-grid">
-              <dt class="series-meta-key">${pack.work.type}</dt><dd class="series-meta-val" style="margin:0">${series.category}</dd>
+              <dt class="series-meta-key">${pack.work.type}</dt><dd class="series-meta-val" style="margin:0">${series.categoryLabel}</dd>
               <dt class="series-meta-key">${pack.work.client}</dt><dd class="series-meta-val" style="margin:0">${series.client}</dd>
               <dt class="series-meta-key">${pack.work.year}</dt><dd class="series-meta-val" style="margin:0">${series.year}</dd>
               <dt class="series-meta-key">${pack.work.location}</dt><dd class="series-meta-val" style="margin:0">${series.location}</dd>
@@ -870,6 +909,7 @@
           </div>
         </section>
 
+        ${renderAirbnbSection()}
         ${renderWhatsappCtaBand()}
         ${renderFooter()}
       </section>
@@ -883,7 +923,7 @@
     const t = svc[contentLang];
     if (Track) Track.event("service_view", { service_slug: slug });
 
-    const relSeries = svc.relatedSeries.map((sl) => data.series.find((x) => x.slug === sl)).filter(Boolean);
+    const relSeries = svc.relatedSeries.map((sl) => data.series.find((x) => x.slug === sl)).filter(Boolean).map(locSeries);
     const relLocs = svc.suitableLocations.map((sl) => content.LOCATIONS.find((x) => x.slug === sl)).filter(Boolean);
     const bookingName = svc.bookingLabel[contentLang] || t.name;
 
@@ -1000,6 +1040,7 @@
           }).join("")}
         </div>
 
+        ${renderAirbnbSection()}
         ${renderWhatsappCtaBand()}
         ${renderFooter()}
       </section>
@@ -1013,7 +1054,7 @@
     if (Track) Track.event("location_view", { location_slug: slug });
 
     const relSvcs = loc.relatedServices.map((sl) => content.SERVICES.find((x) => x.slug === sl)).filter(Boolean);
-    const relSeries = loc.relatedSeries.map((sl) => data.series.find((x) => x.slug === sl)).filter(Boolean);
+    const relSeries = loc.relatedSeries.map((sl) => data.series.find((x) => x.slug === sl)).filter(Boolean).map(locSeries);
     const locBooking = loc.bookingLabel[contentLang] || t.name;
 
     appEl.innerHTML = `
@@ -1073,7 +1114,7 @@
                       (s) => `
                     <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
                       <div class="work-card-img-wrap"><img src="${asset(s.frames[0])}" alt="${s.title}" loading="lazy" /></div>
-                      <div class="work-card-caption"><span class="work-card-name">${s.title}</span><span class="work-card-sub">${s.category}, ${s.year}</span></div>
+                      <div class="work-card-caption"><span class="work-card-name">${s.title}</span><span class="work-card-sub">${s.categoryLabel}, ${s.year}</span></div>
                     </a>`
                     )
                     .join("")}
@@ -1181,6 +1222,7 @@
 
         ${renderGoogleSection()}
         ${renderAirbnbSection()}
+        ${renderAirbnbSection()}
         ${renderWhatsappCtaBand()}
         ${renderFooter()}
       </article>
@@ -1232,6 +1274,7 @@
             .join("")}
         </div>
 
+        ${renderAirbnbSection()}
         ${renderWhatsappCtaBand()}
         ${renderFooter()}
       </section>
@@ -1372,10 +1415,12 @@
                 </a>
               </div>
               <div class="book-direct-sub">
+                <a href="${airbnbHref("services")}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-airbnb" data-track="airbnb_services_click">Airbnb Services &#8599;</a>
+                <a href="${airbnbHref("experiences")}" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-airbnb" data-track="airbnb_experiences_click">Airbnb Experiences &#8599;</a>
                 <a href="${cfg.contact.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="instagram_click">Instagram &#8599;</a>
                 ${cfg.integrations.googleBusinessUrl ? `<a href="${cfg.integrations.googleBusinessUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="google_business_click">Google Business &#8599;</a>` : ""}
               </div>
-              <div class="book-direct-loc">${cfg.brand.serviceArea}</div>
+              <div class="book-direct-loc">${pack.common.serviceArea}</div>
             </div>
           </div>
 
@@ -1621,18 +1666,15 @@
      PRIVACY POLICY, TERMS & CONDITIONS, AND 404
      ------------------------------------------------------------------ */
   function renderPrivacy(appEl) {
+    const leg = pack.legal || {};
+    const sections = leg.privacySections || [];
     appEl.innerHTML = `
       <section class="sub-container">
-        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.legal.privacyTitle }])}
-        <h1 class="display-title">${pack.legal.privacyTitle}</h1>
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: leg.privacyTitle || "Privacy Policy" }])}
+        <h1 class="display-title">${leg.privacyTitle || "Privacy Policy"}</h1>
         <div class="prose-wrap">
-          <p>${cfg.brand.name} (${cfg.brand.serviceArea}) respects your privacy and collects only the minimum details you choose to share when requesting a photography quotation.</p>
-          <h2>WhatsApp &amp; Email Inquiries</h2>
-          <p>When you configure an inquiry on this website and choose to open WhatsApp or send an email to ${cfg.contact.email}, your details are used strictly to verify availability, prepare your custom quotation, and coordinate your shoot.</p>
-          <h2>Analytics &amp; Consent</h2>
-          <p>Optional Google Analytics measurement runs only if configured by the studio and explicitly accepted by you via the privacy banner. No personal data is sold or shared with advertisers.</p>
-          <h2>Gallery Privacy &amp; Removal</h2>
-          <p>Client galleries remain private unless portfolio publication is mutually agreed. To request deletion of correspondence or imagery, email <a href="mailto:${cfg.contact.email}" class="text-link">${cfg.contact.email}</a>.</p>
+          <p>${leg.privacyIntro || ""}</p>
+          ${sections.map((s) => `<h2>${s.h}</h2><p>${s.p}</p>`).join("")}
         </div>
         ${renderFooter()}
       </section>
@@ -1640,18 +1682,15 @@
   }
 
   function renderTerms(appEl) {
+    const leg = pack.legal || {};
+    const sections = leg.termsSections || [];
     appEl.innerHTML = `
       <section class="sub-container">
-        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: pack.legal.termsTitle }])}
-        <h1 class="display-title">${pack.legal.termsTitle}</h1>
+        ${renderBreadcrumbs([{ label: pack.nav.wall, href: url("/") }, { label: leg.termsTitle || "Terms & Conditions" }])}
+        <h1 class="display-title">${leg.termsTitle || "Terms & Conditions"}</h1>
         <div class="prose-wrap">
-          <p>These terms outline how photography bookings, custom quotations, and gallery deliveries work with ${cfg.brand.name} in ${cfg.brand.serviceArea}.</p>
-          <h2>Custom Quotations &amp; Confirmation</h2>
-          <p>All sessions are quoted individually based on service type, locations, duration, and travel requirements. Shoot dates are confirmed once details are mutually agreed via WhatsApp or email.</p>
-          <h2>Locations &amp; Scheduling</h2>
-          <p>Entry fees or permits for private venues, gardens, or historic monuments—when applicable—are discussed transparently in advance. Outdoor shoots may be adjusted collaboratively in case of severe weather.</p>
-          <h2>Image Usage &amp; Copyright</h2>
-          <p>Clients receive personal usage rights for their delivered high-resolution photographs (or agreed commercial license terms for commercial commissions). Copyright remains with ${cfg.brand.name}.</p>
+          <p>${leg.termsIntro || ""}</p>
+          ${sections.map((s) => `<h2>${s.h}</h2><p>${s.p}</p>`).join("")}
         </div>
         ${renderFooter()}
       </section>
@@ -1659,10 +1698,11 @@
   }
 
   function render404(appEl) {
+    const leg = pack.legal || {};
     appEl.innerHTML = `
       <section class="sub-container not-found-page">
         <h1 class="display-title">404</h1>
-        <p class="lead-copy">That frame is missing from the roll. Return to the wall or browse all series.</p>
+        <p class="lead-copy">${leg.notFoundDesc || "That frame is missing from the roll. Return to the wall or browse all series."}</p>
         <div class="not-found-actions">
           <a href="${url("/")}" class="pill-btn pill-btn-dark">${pack.nav.backToWall}</a>
           <a href="${url("/work")}" class="pill-btn">${pack.common.viewAllWork}</a>

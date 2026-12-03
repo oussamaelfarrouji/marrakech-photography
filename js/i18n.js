@@ -828,34 +828,10 @@
     }
   };
 
-  // Additional famous international visitor languages (override UI chrome, nav, CTA, and WhatsApp builder)
-  const EXTRA_UI = {
-    es: {
-      nav: { wall: "Muro", work: "Portafolio", services: "Servicios", locations: "Lugares", about: "Sobre mí", journal: "Diario", book: "Reservar", whatsapp: "WhatsApp", pricesProcess: "Servicios y proceso", privacy: "Privacidad", terms: "Términos", back: "Volver", exploreStudio: "Explorar estudio", backToWall: "Volver al muro" },
-      common: { requestQuote: "Solicitar presupuesto personalizado", requestQuoteShort: "Pedir presupuesto", bookViaWhatsapp: "Reservar por WhatsApp", openWhatsapp: "Abrir WhatsApp", chatOnWhatsapp: "Escribir por WhatsApp", sendEmail: "Enviar correo", customQuotation: "Presupuesto a medida" },
-      booking: { title: "Reservar\nsesión", submitWhatsapp: "Pedir presupuesto en WhatsApp", waGreeting: "¡Hola Oussama!", waIntro: "Estoy interesado en reservar una sesión de fotos en Marrakech.", waClosing: "¿Podrías compartir tu disponibilidad y un presupuesto personalizado?" }
-    },
-    de: {
-      nav: { wall: "Galerie", work: "Portfolio", services: "Leistungen", locations: "Orte", about: "Über mich", journal: "Journal", book: "Shooting buchen", whatsapp: "WhatsApp", pricesProcess: "Leistungen & Ablauf", privacy: "Datenschutz", terms: "AGB", back: "Zurück", exploreStudio: "Studio entdecken", backToWall: "Zurück zur Galerie" },
-      common: { requestQuote: "Individuelles Angebot anfordern", requestQuoteShort: "Angebot anfragen", bookViaWhatsapp: "Über WhatsApp buchen", openWhatsapp: "WhatsApp öffnen", chatOnWhatsapp: "Per WhatsApp schreiben", sendEmail: "E-Mail senden", customQuotation: "Individuelles Angebot" },
-      booking: { title: "Shooting\nbuchen", submitWhatsapp: "Angebot per WhatsApp anfragen", waGreeting: "Hallo Oussama!", waIntro: "Ich interessiere mich für ein Fotoshooting in Marrakesch.", waClosing: "Könntest du mir bitte deine Verfügbarkeit und ein individuelles Angebot senden?" }
-    },
-    it: {
-      nav: { wall: "Muro", work: "Portfolio", services: "Servizi", locations: "Luoghi", about: "Chi sono", journal: "Diario", book: "Prenota", whatsapp: "WhatsApp", pricesProcess: "Servizi e processo", privacy: "Privacy", terms: "Termini", back: "Indietro", exploreStudio: "Esplora lo studio", backToWall: "Torna al muro" },
-      common: { requestQuote: "Richiedi un preventivo personalizzato", requestQuoteShort: "Richiedi preventivo", bookViaWhatsapp: "Prenota su WhatsApp", openWhatsapp: "Apri WhatsApp", chatOnWhatsapp: "Scrivi su WhatsApp", sendEmail: "Invia email", customQuotation: "Preventivo su misura" },
-      booking: { title: "Prenota\nuno shoot", submitWhatsapp: "Richiedi preventivo su WhatsApp", waGreeting: "Ciao Oussama!", waIntro: "Sono interessato a prenotare un servizio fotografico a Marrakech.", waClosing: "Potresti condividere la tua disponibilità e un preventivo personalizzato?" }
-    },
-    pt: {
-      nav: { wall: "Mural", work: "Portfólio", services: "Serviços", locations: "Locais", about: "Sobre mim", journal: "Diário", book: "Reservar", whatsapp: "WhatsApp", pricesProcess: "Serviços e processo", privacy: "Privacidade", terms: "Termos", back: "Voltar", exploreStudio: "Explorar estúdio", backToWall: "Voltar ao mural" },
-      common: { requestQuote: "Solicitar orçamento personalizado", requestQuoteShort: "Pedir orçamento", bookViaWhatsapp: "Reservar pelo WhatsApp", openWhatsapp: "Abrir WhatsApp", chatOnWhatsapp: "Falar no WhatsApp", sendEmail: "Enviar e-mail", customQuotation: "Orçamento personalizado" },
-      booking: { title: "Reservar\nensaio", submitWhatsapp: "Pedir orçamento no WhatsApp", waGreeting: "Olá Oussama!", waIntro: "Gostaria de reservar um ensaio fotográfico em Marrakech.", waClosing: "Poderia compartilhar sua disponibilidade e um orçamento personalizado?" }
-    },
-    zh: {
-      nav: { wall: "作品墙", work: "作品集", services: "拍摄服务", locations: "拍摄地点", about: "关于摄影师", journal: "拍摄指南", book: "预约拍摄", whatsapp: "WhatsApp", pricesProcess: "服务与流程", privacy: "隐私政策", terms: "服务条款", back: "返回", exploreStudio: "探索工作室", backToWall: "返回作品墙" },
-      common: { requestQuote: "获取定制报价", requestQuoteShort: "获取报价", bookViaWhatsapp: "通过 WhatsApp 预约", openWhatsapp: "打开 WhatsApp", chatOnWhatsapp: "WhatsApp 咨询", sendEmail: "发送邮件", customQuotation: "定制报价" },
-      booking: { title: "预约\n拍摄", submitWhatsapp: "通过 WhatsApp 获取报价", waGreeting: "你好 Oussama！", waIntro: "我想预约在马拉喀什的摄影拍摄。", waClosing: "请问您能分享一下档期和定制报价吗？" }
-    }
-  };
+  // Merge full native packs for ES, DE, IT, PT, ZH plus Legal & Series translations for all 8 languages
+  const EXTRA =
+    (typeof window !== "undefined" && window.SITE_I18N_EXTRA) ||
+    (typeof require === "function" ? require("./i18n-extra.js") : { SERIES_I18N: {}, LEGAL_I18N: {}, FULL_PACKS: {} });
 
   function deepMerge(base, override) {
     const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
@@ -876,8 +852,24 @@
     return out;
   }
 
-  Object.keys(EXTRA_UI).forEach((code) => {
-    I18N[code] = deepMerge(I18N.en, Object.assign({ code, htmlLang: code, dir: "ltr" }, EXTRA_UI[code]));
+  Object.keys(EXTRA.FULL_PACKS || {}).forEach((code) => {
+    I18N[code] = deepMerge(I18N.en, EXTRA.FULL_PACKS[code]);
+  });
+
+  // Ensure every language has complete legal, airbnbPill, categories, and series translations
+  const ALL_LANGS = ["en", "fr", "ar", "es", "de", "it", "pt", "zh"];
+  ALL_LANGS.forEach((code) => {
+    if (!I18N[code]) return;
+    if (EXTRA.LEGAL_I18N && EXTRA.LEGAL_I18N[code]) {
+      I18N[code].legal = Object.assign({}, I18N[code].legal || {}, EXTRA.LEGAL_I18N[code]);
+    }
+    if (EXTRA.SERIES_I18N && EXTRA.SERIES_I18N[code]) {
+      I18N[code].categories = EXTRA.SERIES_I18N[code].categories;
+      I18N[code].series = EXTRA.SERIES_I18N[code].series;
+    }
+    if (I18N[code].nav && !I18N[code].nav.airbnbPill) {
+      I18N[code].nav.airbnbPill = "Airbnb";
+    }
   });
 
   function getPack(lang) {
@@ -885,10 +877,23 @@
   }
 
   function getContentLang(lang) {
-    return lang === "fr" || lang === "ar" ? lang : "en";
+    return ALL_LANGS.includes(lang) ? lang : "en";
   }
 
-  const exported = { I18N, getPack, getContentLang };
+  function localizeCategory(cat, lang) {
+    const p = getPack(lang);
+    return (p.categories && p.categories[cat]) || cat;
+  }
+
+  function localizeSeries(s, lang) {
+    const p = getPack(lang);
+    const tr = p.series && p.series[s.slug];
+    return Object.assign({}, s, tr || {}, {
+      categoryLabel: localizeCategory(s.category, lang)
+    });
+  }
+
+  const exported = { I18N, getPack, getContentLang, localizeCategory, localizeSeries, ALL_LANGS };
   if (typeof module !== "undefined" && module.exports) {
     module.exports = exported;
   } else {

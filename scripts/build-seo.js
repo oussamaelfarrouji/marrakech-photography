@@ -168,8 +168,15 @@ function renderHtmlPage({ outRelPath, lang, route, title, description, ogImage, 
     pack
   );
 
+  const langMeta = (cfg.i18n.languages || []).find((l) => l.code === effectiveLang) || { locale: "en_US" };
+  const ogLocale = langMeta.locale || "en_US";
+  const ogLocaleAlts = (cfg.i18n.languages || [])
+    .filter((l) => l.code !== effectiveLang && l.locale)
+    .map((l) => `  <meta property="og:locale:alternate" content="${l.locale}" />`)
+    .join("\n");
+
   return `<!DOCTYPE html>
-<html lang="${effectiveLang}" dir="${dir}">
+<html lang="${esc(pack.htmlLang || effectiveLang)}" dir="${dir}" data-lang="${effectiveLang}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -180,6 +187,8 @@ function renderHtmlPage({ outRelPath, lang, route, title, description, ogImage, 
 ${hreflangs}
   <link rel="alternate" hreflang="x-default" href="${esc(canonicalFor("en", route))}" />
   <meta property="og:type" content="${schemaType === "Article" ? "article" : "website"}" />
+  <meta property="og:locale" content="${ogLocale}" />
+${ogLocaleAlts}
   <meta property="og:site_name" content="${esc(cfg.brand.name)}" />
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
@@ -312,10 +321,13 @@ ${staticMainHtml}
   </div>
 
   <script src="${rootPrefix}js/config.js"></script>
+  <script src="${rootPrefix}js/i18n-extra.js"></script>
   <script src="${rootPrefix}js/i18n.js"></script>
   <script src="${rootPrefix}js/data.js"></script>
   <script src="${rootPrefix}js/content.js"></script>
+  <script src="${rootPrefix}js/content-i18n.js"></script>
   <script src="${rootPrefix}js/journal.js"></script>
+  <script src="${rootPrefix}js/journal-i18n.js"></script>
   <script src="${rootPrefix}js/analytics.js"></script>
   <script src="${rootPrefix}js/whatsapp.js"></script>
   <script src="${rootPrefix}js/viewer.js"></script>
@@ -396,18 +408,22 @@ for (const lang of LANGS) {
     ],
     staticMainHtml: `    <section class="sub-container">
       <h1>${esc(pack.work.title)}</h1>
-      <ul>${data.series.map((s) => `<li><a href="${s.slug}/">${esc(s.title)} — ${esc(s.category)}, ${esc(s.year)}</a></li>`).join("")}</ul>
+      <ul>${data.series.map((raw) => {
+        const s = i18n.localizeSeries(raw, lang);
+        return `<li><a href="${s.slug}/">${esc(s.title)} — ${esc(s.categoryLabel)}, ${esc(s.year)}</a></li>`;
+      }).join("")}</ul>
     </section>`
   });
 
-  // All 14 original portfolio projects (/{lang}/work/{slug}/)
-  for (const s of data.series) {
+  // All 14 portfolio projects (/{lang}/work/{slug}/)
+  for (const raw of data.series) {
+    const s = i18n.localizeSeries(raw, lang);
     registerPage({
       outRelPath: `${lang}/work/${s.slug}/index.html`,
       lang,
       route: `/work/${s.slug}`,
-      title: `${s.title} — ${s.category} in ${s.location} | ${cfg.brand.name}`,
-      description: `${s.note} Photographed in ${s.location} by ${cfg.brand.name}.`,
+      title: `${s.title} — ${s.categoryLabel} · ${s.location} | ${cfg.brand.name}`,
+      description: `${s.note} ${s.location} — ${cfg.brand.name}.`,
       ogImage: s.frames[0],
       breadcrumbs: [
         { name: pack.nav.wall, url: homeUrl },
@@ -416,7 +432,7 @@ for (const lang of LANGS) {
       ],
       staticMainHtml: `    <article class="sub-container">
       <h1>${esc(s.title)}</h1>
-      <p>${esc(s.category)} · ${esc(s.client)} · ${esc(s.year)} · ${esc(s.location)}</p>
+      <p>${esc(s.categoryLabel)} · ${esc(s.client)} · ${esc(s.year)} · ${esc(s.location)}</p>
       <p>${esc(s.note)}</p>
     </article>`
     });

@@ -210,9 +210,11 @@
         return seg;
       });
 
+      const activeLang = (document.documentElement.dataset.lang || document.documentElement.lang || "en").slice(0, 2);
+      const locSeries = window.SITE_I18N && window.SITE_I18N.localizeSeries ? window.SITE_I18N.localizeSeries(series, activeLang) : series;
       const caption = document.createElement('div');
       caption.className = 'wall-card-caption pos-bottom';
-      caption.innerHTML = `<span class="wall-card-title">${series.title}</span><span class="wall-card-meta">${series.category}, ${series.year}</span>`;
+      caption.innerHTML = `<span class="wall-card-title">${locSeries.title}</span><span class="wall-card-meta">${locSeries.categoryLabel || series.category}, ${series.year}</span>`;
 
       // HUD (badge + segments) and caption sit OUTSIDE .wall-card-media so they stay razor sharp!
       card.appendChild(media);
@@ -307,12 +309,14 @@
       });
     });
 
-    // 5. Frosted Glass Wordmark INSIDE stage at z-index: 3 (between mid plane 2 and foreground plane 4!)
+    // 5. Crisp Luminous Editorial Wordmark + subtle bottom scrim (above drifting planes, softens on card focus)
+    const bottomScrim = document.createElement('div');
+    bottomScrim.className = 'wall-bottom-scrim';
+    bottomScrim.setAttribute('aria-hidden', 'true');
+    stage.appendChild(bottomScrim);
+
     const wordmarkWrap = document.createElement('div');
     wordmarkWrap.className = 'wordmark-wrap';
-    const wordmarkGlass = document.createElement('div');
-    wordmarkGlass.className = 'wordmark-glass';
-    wordmarkGlass.setAttribute('aria-hidden', 'true');
     const wordmarkText = document.createElement('h1');
     wordmarkText.className = 'wordmark-text';
     data.studio.wordmarkLines.forEach((line) => {
@@ -320,20 +324,16 @@
       span.textContent = line;
       wordmarkText.appendChild(span);
     });
-    wordmarkWrap.appendChild(wordmarkGlass);
+    const wordmarkSub = document.createElement('p');
+    wordmarkSub.className = 'wordmark-sub';
+    const curLang = (document.documentElement.dataset.lang || document.documentElement.lang || "en").slice(0, 2);
+    const curPack = window.SITE_I18N && window.SITE_I18N.getPack ? window.SITE_I18N.getPack(curLang) : null;
+    wordmarkSub.textContent = (curPack && curPack.common && curPack.common.serviceArea) || data.studio.locationNote || 'Marrakech, Morocco';
     wordmarkWrap.appendChild(wordmarkText);
+    wordmarkWrap.appendChild(wordmarkSub);
     stage.appendChild(wordmarkWrap);
 
-    // 6. Interactive Viewfinder Minimap
-    const vfWrap = document.createElement('div');
-    vfWrap.className = 'viewfinder-wrap';
-    const vfCanvas = document.createElement('canvas');
-    vfCanvas.className = 'viewfinder-canvas';
-    vfWrap.appendChild(vfCanvas);
-    viewport.appendChild(vfWrap);
-
     container.appendChild(viewport);
-    buildWordmarkMask(wordmarkText, wordmarkGlass, data.studio.wordmarkLines);
 
     // Trigger darkroom exposure reveal right after mount
     if (!reducedMotion) {
@@ -504,49 +504,7 @@
       window.removeEventListener('pointercancel', onPointerUp);
     });
 
-    // 4) Interactive Viewfinder Click/Drag Navigation
-    let vfDragging = false;
-    const panToViewfinderPoint = (e) => {
-      const r = vfCanvas.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const nx = clamp((e.clientX - r.left) / r.width, 0, 1);
-      const ny = clamp((e.clientY - r.top) / r.height, 0, 1);
-      const vw = window.innerWidth || 1440;
-      const vh = window.innerHeight || 900;
-      const periodW = WORLD_W;
-      const periodH = WORLD_H;
-      // Preserve current wrap cycle so jumping inside minimap feels shortest-path smooth
-      const baseCycleX = Math.floor(targetCamX / periodW) * periodW;
-      const baseCycleY = Math.floor(targetCamY / periodH) * periodH;
-      targetCamX = baseCycleX + nx * periodW;
-      targetCamY = baseCycleY + ny * periodH;
-      pauseAutoDrift();
-      markInteracted();
-    };
-
-    const onVfDown = (e) => {
-      e.stopPropagation();
-      vfDragging = true;
-      panToViewfinderPoint(e);
-    };
-    const onVfMove = (e) => {
-      if (!vfDragging) return;
-      panToViewfinderPoint(e);
-    };
-    const onVfUp = () => {
-      vfDragging = false;
-    };
-
-    vfCanvas.addEventListener('pointerdown', onVfDown);
-    window.addEventListener('pointermove', onVfMove);
-    window.addEventListener('pointerup', onVfUp);
-    cleanupFns.push(() => {
-      vfCanvas.removeEventListener('pointerdown', onVfDown);
-      window.removeEventListener('pointermove', onVfMove);
-      window.removeEventListener('pointerup', onVfUp);
-    });
-
-    // 5) Keyboard arrow scrolling
+    // 4) Keyboard arrow scrolling
     const keysDown = new Set();
     const onKeyDown = (e) => {
       if (isUiOverlayOpen()) return;
@@ -563,18 +521,6 @@
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     });
-
-    // Resize HiDPI viewfinder canvas
-    const setupVf = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cssW = window.innerWidth <= 700 ? 56 : 72;
-      const cssH = window.innerWidth <= 700 ? 35 : 45;
-      vfCanvas.width = Math.round(cssW * dpr);
-      vfCanvas.height = Math.round(cssH * dpr);
-    };
-    setupVf();
-    window.addEventListener('resize', setupVf);
-    cleanupFns.push(() => window.removeEventListener('resize', setupVf));
 
     /**
      * Full-bleed Catchlight-style live ambient light-field:
@@ -626,43 +572,6 @@
       ambientCtx.globalAlpha = 1.0;
     }
 
-    function drawViewfinder(vw, vh, cx, cy, scale, periodW, periodH) {
-      const ctx = vfCanvas.getContext('2d');
-      const cw = vfCanvas.width;
-      const ch = vfCanvas.height;
-      ctx.clearRect(0, 0, cw, ch);
-
-      const sx = cw / periodW;
-      const sy = ch / periodH;
-
-      data.series.forEach((s, i) => {
-        const isFoc = i === focusedIndex;
-        ctx.fillStyle = isFoc ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.34)';
-        ctx.fillRect(
-          s.wall.x * sx,
-          s.wall.y * sy,
-          Math.max(2, s.wall.w * sx),
-          Math.max(2, s.wall.h * sy)
-        );
-      });
-
-      const viewW = (vw / scale) * sx;
-      const viewH = (vh / scale) * sy;
-      const wrappedX = wrapMod(cx - (vw / scale) * 0.5, periodW) * sx;
-      const wrappedY = wrapMod(cy - (vh / scale) * 0.5, periodH) * sy;
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-      ctx.lineWidth = Math.max(1, cw / 72);
-
-      const offsetsX = wrappedX + viewW > cw ? [0, -cw] : [0];
-      const offsetsY = wrappedY + viewH > ch ? [0, -ch] : [0];
-      offsetsX.forEach((ox) => {
-        offsetsY.forEach((oy) => {
-          ctx.strokeRect(wrappedX + ox, wrappedY + oy, viewW, viewH);
-        });
-      });
-    }
-
     function tick() {
       frameCount++;
       const vw = window.innerWidth || 1440;
@@ -677,7 +586,6 @@
       const userScrollingOrHovered =
         focusedIndex >= 0 ||
         dragActive ||
-        vfDragging ||
         keysDown.size > 0 ||
         isUiOverlayOpen() ||
         (lastUserActivity > 0 && now - lastUserActivity < 3200);
@@ -707,7 +615,7 @@
       if (keysDown.has('ArrowDown')) { targetCamY += keySpeed; pauseAutoDrift(); }
       if (keysDown.has('ArrowUp')) { targetCamY -= keySpeed; pauseAutoDrift(); }
 
-      const smooth = dragActive || vfDragging ? 0.28 : 0.088;
+      const smooth = dragActive ? 0.28 : 0.088;
       camX = lerp(camX, targetCamX, smooth);
       camY = lerp(camY, targetCamY, smooth);
 
@@ -747,7 +655,6 @@
       if (frameCount % 2 === 1 || frameCount < 6) {
         drawAmbientGlow(vw, vh);
       }
-      drawViewfinder(vw, vh, camX, camY, worldScale, periodW, periodH);
 
       rafId = requestAnimationFrame(tick);
     }

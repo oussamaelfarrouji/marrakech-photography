@@ -448,8 +448,12 @@
   ];
 
   if (typeof module !== "undefined" && module.exports) {
+    try {
+      require("./journal-i18n.js").applyToJournal(JOURNAL);
+    } catch (_) {}
     module.exports = JOURNAL;
   } else {
     root.SITE_JOURNAL = JOURNAL;
+    if (root.SITE_JOURNAL_I18N) root.SITE_JOURNAL_I18N.applyToJournal(JOURNAL);
   }
 })(typeof window !== "undefined" ? window : globalThis);

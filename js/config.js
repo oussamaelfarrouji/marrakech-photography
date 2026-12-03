@@ -57,18 +57,18 @@ const SITE_CONFIG = {
 
   i18n: {
     defaultLang: "en",
-    // Canonical SEO languages with full dedicated URL trees (/en/, /fr/, /ar/)
-    seoLanguages: ["en", "fr", "ar"],
+    // All 8 visitor languages get full dedicated static SEO URL trees (/en/, /fr/, /ar/, /es/, /de/, /it/, /pt/, /zh/)
+    seoLanguages: ["en", "fr", "ar", "es", "de", "it", "pt", "zh"],
     // Full language selector including major international visitor languages
     languages: [
-      { code: "en", label: "EN", name: "English", dir: "ltr", seoTree: "en" },
-      { code: "fr", label: "FR", name: "Français", dir: "ltr", seoTree: "fr" },
-      { code: "ar", label: "AR", name: "العربية", dir: "rtl", seoTree: "ar" },
-      { code: "es", label: "ES", name: "Español", dir: "ltr", seoTree: "en" },
-      { code: "de", label: "DE", name: "Deutsch", dir: "ltr", seoTree: "en" },
-      { code: "it", label: "IT", name: "Italiano", dir: "ltr", seoTree: "en" },
-      { code: "pt", label: "PT", name: "Português", dir: "ltr", seoTree: "en" },
-      { code: "zh", label: "ZH", name: "中文", dir: "ltr", seoTree: "en" }
+      { code: "en", label: "EN", name: "English", dir: "ltr", seoTree: "en", locale: "en_US" },
+      { code: "fr", label: "FR", name: "Français", dir: "ltr", seoTree: "fr", locale: "fr_FR" },
+      { code: "ar", label: "AR", name: "العربية", dir: "rtl", seoTree: "ar", locale: "ar_MA" },
+      { code: "es", label: "ES", name: "Español", dir: "ltr", seoTree: "es", locale: "es_ES" },
+      { code: "de", label: "DE", name: "Deutsch", dir: "ltr", seoTree: "de", locale: "de_DE" },
+      { code: "it", label: "IT", name: "Italiano", dir: "ltr", seoTree: "it", locale: "it_IT" },
+      { code: "pt", label: "PT", name: "Português", dir: "ltr", seoTree: "pt", locale: "pt_PT" },
+      { code: "zh", label: "ZH", name: "中文", dir: "ltr", seoTree: "zh", locale: "zh_CN" }
     ]
   }
 };
