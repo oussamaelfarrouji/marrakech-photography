@@ -234,6 +234,14 @@
           "Other / Not decided"
         ],
         previewLabel: "WhatsApp message preview",
+        sections: {
+          choose: "Choose your shoot",
+          details: "Date & your details",
+          send: "Review & send"
+        },
+        tapHint: "Click to select",
+        copyBtn: "Copy text",
+        copiedBtn: "Copied ✓",
         submitWhatsapp: "Request quotation on WhatsApp",
         submitEmail: "Or send via Email",
         validationMsg: "Please select a photography service and location before opening WhatsApp.",
@@ -500,6 +508,14 @@
           "Autre / Pas encore décidé"
         ],
         previewLabel: "Aperçu du message WhatsApp",
+        sections: {
+          choose: "Choisissez votre séance",
+          details: "Date et informations",
+          send: "Vérifier et envoyer"
+        },
+        tapHint: "Cliquez pour choisir",
+        copyBtn: "Copier le texte",
+        copiedBtn: "Copié ✓",
         submitWhatsapp: "Demander un devis sur WhatsApp",
         submitEmail: "Ou envoyer par e-mail",
         validationMsg: "Veuillez choisir un type de séance et un lieu avant d’ouvrir WhatsApp.",
@@ -766,6 +782,14 @@
           "أخرى / لم أقرر بعد"
         ],
         previewLabel: "معاينة رسالة واتساب",
+        sections: {
+          choose: "اختر نوع الجلسة والموقع",
+          details: "التاريخ وتفاصيلك",
+          send: "المراجعة والإرسال"
+        },
+        tapHint: "اضغط للاختيار",
+        copyBtn: "نسخ النص",
+        copiedBtn: "تم النسخ ✓",
         submitWhatsapp: "اطلب عرض سعر عبر واتساب",
         submitEmail: "أو أرسل عبر البريد الإلكتروني",
         validationMsg: "يرجى اختيار خدمة التصوير والموقع قبل فتح واتساب.",

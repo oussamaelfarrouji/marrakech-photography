@@ -1318,6 +1318,8 @@
      BOOK A SHOOT — INTERACTIVE WHATSAPP CUSTOM QUOTATION SYSTEM
      ------------------------------------------------------------------ */
   function renderBook(appEl) {
+    const floatWa = document.getElementById("floating-wa");
+    if (floatWa) floatWa.style.display = "none";
     const b = pack.booking;
     const params = new URLSearchParams(location.search || "");
     const preService = params.get("service") || "";
@@ -1331,6 +1333,14 @@
 
     const initService = matchOption(b.serviceOptions, preService) || b.serviceOptions[0];
     const initLocation = matchOption(b.locationOptions, preLocation) || b.locationOptions[0];
+    const initDuration = b.durations[1] || b.durations[0];
+    const sec = b.sections || { choose: "Choose your shoot", details: "Date & your details", send: "Review & send" };
+    const tapHint = b.tapHint || "Click to select";
+    const copyLabel = b.copyBtn || "Copy text";
+    const copiedLabel = b.copiedBtn || "Copied ✓";
+
+    const waSvg = `<svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+    const mailSvg = `<svg class="btn-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>`;
 
     appEl.innerHTML = `
       <section class="sub-container">
@@ -1340,95 +1350,167 @@
             <h1 class="display-title book-title">${b.title.replace("\n", "<br />")}</h1>
             <p class="lead-copy">${b.lead}</p>
 
+            <div class="book-editorial-preview">
+              <img src="${asset("photos/couples/candlelit-couples/01.jpg")}" alt="Marrakech Photography session" loading="eager" />
+            </div>
+
             <ol class="book-steps">
               ${b.steps.map((s, i) => `<li><span class="book-step-num">${i + 1}</span><span>${s}</span></li>`).join("")}
             </ol>
 
-            <div class="book-direct-label">${b.directLabel}</div>
-            <div class="book-direct-links">
-              <a href="${WA.quickUrl(pack)}" target="_blank" rel="noopener noreferrer" class="text-link" data-track="whatsapp_click" data-track-label="Book Sidebar">WhatsApp: ${cfg.contact.whatsappDisplay}</a>
-              <a href="mailto:${cfg.contact.email}" class="text-link">${cfg.contact.email}</a>
-              <span style="font-size:13.5px;color:var(--ink-muted);">${cfg.brand.serviceArea}</span>
-            </div>
-            <div class="cta-strip" style="margin-top:14px;">
-              <a href="${cfg.contact.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="instagram_click">Instagram &#8599;</a>
-              ${cfg.integrations.googleBusinessUrl ? `<a href="${cfg.integrations.googleBusinessUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="google_business_click">Google Business &#8599;</a>` : ""}
+            <div class="book-direct-card">
+              <div class="book-direct-label">${b.directLabel}</div>
+              <div class="book-direct-actions">
+                <a href="${WA.quickUrl(pack)}" target="_blank" rel="noopener noreferrer" class="book-direct-btn is-primary" data-track="whatsapp_click" data-track-label="Book Sidebar">
+                  <span class="wa-dot" aria-hidden="true"></span>
+                  <span>WhatsApp · ${cfg.contact.whatsappDisplay}</span>
+                  <span class="btn-arrow" aria-hidden="true">&#8599;</span>
+                </a>
+                <a href="mailto:${cfg.contact.email}" class="book-direct-btn">
+                  ${mailSvg}
+                  <span>${cfg.contact.email}</span>
+                </a>
+              </div>
+              <div class="book-direct-sub">
+                <a href="${cfg.contact.instagramUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="instagram_click">Instagram &#8599;</a>
+                ${cfg.integrations.googleBusinessUrl ? `<a href="${cfg.integrations.googleBusinessUrl}" target="_blank" rel="noopener noreferrer" class="pill-btn" data-track="google_business_click">Google Business &#8599;</a>` : ""}
+              </div>
+              <div class="book-direct-loc">${cfg.brand.serviceArea}</div>
             </div>
           </div>
 
           <div class="book-form-col">
-            <form class="book-form" id="wa-quote-form" novalidate>
-              <div class="form-two-col">
-                <div class="field-group">
-                  <label class="field-label" for="q-service">${b.fields.service}</label>
-                  <select class="field-select" id="q-service" name="service" required>
-                    ${b.serviceOptions.map((o) => `<option value="${o}" ${o === initService ? "selected" : ""}>${o}</option>`).join("")}
-                  </select>
+            <form class="book-sheet" id="wa-quote-form" novalidate>
+              <input type="hidden" id="q-service" name="service" value="${initService}" />
+              <input type="hidden" id="q-location" name="location" value="${initLocation}" />
+              <input type="hidden" id="q-duration" name="duration" value="${initDuration}" />
+
+              <!-- SECTION 01: CLICKABLE OPTIONS -->
+              <div class="book-section">
+                <div class="book-section-head">
+                  <span class="book-section-badge">01</span>
+                  <h2 class="book-section-title">${sec.choose}</h2>
+                  <span class="book-tap-pill">${tapHint}</span>
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label" for="q-location">${b.fields.location}</label>
-                  <select class="field-select" id="q-location" name="location" required>
-                    ${b.locationOptions.map((o) => `<option value="${o}" ${o === initLocation ? "selected" : ""}>${o}</option>`).join("")}
-                  </select>
+                  <div class="field-label-row">
+                    <span class="field-label">${b.fields.service} <span class="field-req">*</span></span>
+                  </div>
+                  <div class="choice-grid" data-choice-target="q-service" role="radiogroup" aria-label="${b.fields.service}">
+                    ${b.serviceOptions.map((o) => `
+                      <button type="button" class="choice-chip ${o === initService ? "is-selected" : ""}" data-value="${o.replace(/"/g, "&quot;")}" role="radio" aria-checked="${o === initService ? "true" : "false"}">
+                        <span class="choice-check" aria-hidden="true">&#10003;</span>
+                        <span>${o}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span class="field-label">${b.fields.location} <span class="field-req">*</span></span>
+                  </div>
+                  <div class="choice-grid" data-choice-target="q-location" role="radiogroup" aria-label="${b.fields.location}">
+                    ${b.locationOptions.map((o) => `
+                      <button type="button" class="choice-chip ${o === initLocation ? "is-selected" : ""}" data-value="${o.replace(/"/g, "&quot;")}" role="radio" aria-checked="${o === initLocation ? "true" : "false"}">
+                        <span class="choice-check" aria-hidden="true">&#10003;</span>
+                        <span>${o}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <span class="field-label">${b.fields.duration}</span>
+                  </div>
+                  <div class="choice-grid is-compact" data-choice-target="q-duration" role="radiogroup" aria-label="${b.fields.duration}">
+                    ${b.durations.map((d) => `
+                      <button type="button" class="choice-chip ${d === initDuration ? "is-selected" : ""}" data-value="${d.replace(/"/g, "&quot;")}" role="radio" aria-checked="${d === initDuration ? "true" : "false"}">
+                        <span class="choice-check" aria-hidden="true">&#10003;</span>
+                        <span>${d}</span>
+                      </button>
+                    `).join("")}
+                  </div>
                 </div>
               </div>
 
-              <div class="form-two-col">
-                <div class="field-group">
-                  <label class="field-label" for="q-date">${b.fields.date}</label>
-                  <input class="field-input" id="q-date" name="date" type="date" />
+              <!-- SECTION 02: CLEAR BOXED INPUTS -->
+              <div class="book-section">
+                <div class="book-section-head">
+                  <span class="book-section-badge">02</span>
+                  <h2 class="book-section-title">${sec.details}</h2>
                 </div>
 
-                <div class="field-group">
-                  <label class="field-label" for="q-participants">${b.fields.participants}</label>
-                  <input class="field-input" id="q-participants" name="participants" type="text" inputmode="numeric" placeholder="${b.placeholders.participants}" />
-                </div>
-              </div>
+                <div class="form-two-col">
+                  <div class="field-group">
+                    <label class="field-label" for="q-date">${b.fields.date}</label>
+                    <input class="field-input" id="q-date" name="date" type="date" />
+                  </div>
 
-              <div class="form-two-col">
-                <div class="field-group">
-                  <label class="field-label" for="q-duration">${b.fields.duration}</label>
-                  <select class="field-select" id="q-duration" name="duration">
-                    ${b.durations.map((d) => `<option value="${d}">${d}</option>`).join("")}
-                  </select>
+                  <div class="field-group">
+                    <label class="field-label" for="q-participants">${b.fields.participants}</label>
+                    <input class="field-input" id="q-participants" name="participants" type="text" inputmode="numeric" placeholder="${b.placeholders.participants}" />
+                  </div>
                 </div>
 
-                <div class="field-group">
-                  <label class="field-label" for="q-country">${b.fields.country}</label>
-                  <input class="field-input" id="q-country" name="country" type="text" placeholder="${b.placeholders.country}" autocomplete="country-name" />
-                </div>
-              </div>
+                <div class="form-two-col">
+                  <div class="field-group">
+                    <label class="field-label" for="q-name">${b.fields.name}</label>
+                    <input class="field-input" id="q-name" name="name" type="text" placeholder="${b.placeholders.name}" autocomplete="name" />
+                  </div>
 
-              <div class="form-two-col">
-                <div class="field-group">
-                  <label class="field-label" for="q-name">${b.fields.name}</label>
-                  <input class="field-input" id="q-name" name="name" type="text" placeholder="${b.placeholders.name}" autocomplete="name" />
+                  <div class="field-group">
+                    <label class="field-label" for="q-country">${b.fields.country}</label>
+                    <input class="field-input" id="q-country" name="country" type="text" placeholder="${b.placeholders.country}" autocomplete="country-name" />
+                  </div>
                 </div>
 
                 <div class="field-group">
                   <label class="field-label" for="q-req">${b.fields.requirements}</label>
                   <input class="field-input" id="q-req" name="requirements" type="text" placeholder="${b.placeholders.requirements}" />
                 </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="q-message">${b.fields.message}</label>
+                  <textarea class="field-textarea" id="q-message" name="message" placeholder="${b.placeholders.message}"></textarea>
+                </div>
               </div>
 
-              <div class="field-group">
-                <label class="field-label" for="q-message">${b.fields.message}</label>
-                <textarea class="field-textarea" id="q-message" name="message" style="min-height:110px;" placeholder="${b.placeholders.message}"></textarea>
-              </div>
+              <!-- SECTION 03: LIVE PREVIEW & CLEAR ACTION BUTTONS -->
+              <div class="book-section is-last">
+                <div class="book-section-head">
+                  <span class="book-section-badge">03</span>
+                  <h2 class="book-section-title">${sec.send}</h2>
+                </div>
 
-              <div>
-                <div class="wa-preview-label">${b.previewLabel}</div>
-                <div class="wa-preview-box" id="wa-preview-box"></div>
-              </div>
+                <div class="wa-preview-card">
+                  <div class="wa-preview-header">
+                    <span class="wa-preview-title">
+                      <span class="wa-dot" aria-hidden="true"></span>
+                      <span>${b.previewLabel}</span>
+                    </span>
+                    <button type="button" class="wa-copy-btn" id="wa-copy-btn">${copyLabel}</button>
+                  </div>
+                  <div class="wa-preview-box" id="wa-preview-box"></div>
+                </div>
 
-              <div class="form-error" id="wa-form-error">${b.validationMsg}</div>
+                <div class="form-error" id="wa-form-error">${b.validationMsg}</div>
 
-              <div class="book-submit-row">
-                <a href="#" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark" id="wa-open-btn">${b.submitWhatsapp} &#8599;</a>
-                <a href="#" class="pill-btn" id="email-fallback-btn">${b.submitEmail}</a>
+                <div class="book-submit-row">
+                  <a href="#" target="_blank" rel="noopener noreferrer" class="book-wa-cta" id="wa-open-btn">
+                    <span class="book-wa-badge" aria-hidden="true">${waSvg}</span>
+                    <span class="book-wa-text">${b.submitWhatsapp}</span>
+                    <span class="btn-arrow" aria-hidden="true">&#8599;</span>
+                  </a>
+                  <a href="#" class="book-email-cta" id="email-fallback-btn">
+                    ${mailSvg}
+                    <span>${b.submitEmail}</span>
+                  </a>
+                </div>
+                <p class="book-privacy-note">${b.privacyHint}</p>
               </div>
-              <p class="book-privacy-note" style="margin:-16px 0 0;">${b.privacyHint}</p>
             </form>
           </div>
         </div>
@@ -1440,6 +1522,7 @@
     const previewBox = document.getElementById("wa-preview-box");
     const waBtn = document.getElementById("wa-open-btn");
     const emailBtn = document.getElementById("email-fallback-btn");
+    const copyBtn = document.getElementById("wa-copy-btn");
     const errEl = document.getElementById("wa-form-error");
     let started = false;
 
@@ -1463,6 +1546,44 @@
       const subj = encodeURIComponent(`Marrakech Photography Inquiry — ${f.service || "Photoshoot"}`);
       emailBtn.href = `mailto:${cfg.contact.email}?subject=${subj}&body=${encodeURIComponent(msg)}`;
     };
+
+    // Wire tactile choice chips
+    form.querySelectorAll(".choice-grid").forEach((group) => {
+      const targetId = group.dataset.choiceTarget;
+      const hiddenInput = document.getElementById(targetId);
+      group.addEventListener("click", (e) => {
+        const chip = e.target.closest(".choice-chip");
+        if (!chip) return;
+        group.querySelectorAll(".choice-chip").forEach((btn) => {
+          const active = btn === chip;
+          btn.classList.toggle("is-selected", active);
+          btn.setAttribute("aria-checked", active ? "true" : "false");
+        });
+        hiddenInput.value = chip.dataset.value || "";
+        if (!started && Track) {
+          started = true;
+          Track.event("inquiry_start", { page: "book-a-shoot" });
+        }
+        errEl.classList.remove("is-visible");
+        syncPreview();
+      });
+    });
+
+    // Copy message button
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        const txt = previewBox.textContent || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(() => {});
+        }
+        copyBtn.textContent = copiedLabel;
+        copyBtn.classList.add("is-copied");
+        setTimeout(() => {
+          copyBtn.textContent = copyLabel;
+          copyBtn.classList.remove("is-copied");
+        }, 1800);
+      });
+    }
 
     form.addEventListener("input", () => {
       if (!started && Track) {

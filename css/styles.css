@@ -1466,23 +1466,44 @@ body.menu-open .menu-overlay {
 }
 
 /* --------------------------------------------------------------------------
-   BOOK PAGE (Two-column editorial + 3-field minimal form)
+   BOOK PAGE (Editorial Studio Brief + High-Clarity Tactile Inquiry Sheet)
    -------------------------------------------------------------------------- */
 .book-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-  gap: 64px 80px;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.32fr);
+  gap: 48px 56px;
   align-items: start;
 }
 
+.book-intro {
+  position: sticky;
+  top: 94px;
+}
+
 .book-title {
-  font-size: clamp(54px, 7.6vw, 108px);
-  line-height: 0.9;
+  font-size: clamp(50px, 6.8vw, 94px);
+  line-height: 0.92;
+}
+
+.book-editorial-preview {
+  margin-top: 28px;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: rgba(11, 11, 10, 0.14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+}
+
+.book-editorial-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .book-steps {
   list-style: none;
-  margin: 42px 0 46px;
+  margin: 28px 0 28px;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -1491,115 +1512,369 @@ body.menu-open .menu-overlay {
 
 .book-steps li {
   display: flex;
-  align-items: baseline;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 14px;
   font-size: 14.5px;
-  color: var(--ink-muted);
+  line-height: 1.5;
+  color: var(--ink);
 }
 
 .book-step-num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 16px;
-  color: var(--ink);
-  width: 16px;
+  font-size: 13px;
+  margin-top: 1px;
+}
+
+.book-direct-card {
+  padding: 22px;
+  border-radius: 18px;
+  background: rgba(245, 243, 238, 0.56);
+  border: 1px solid rgba(11, 11, 10, 0.14);
 }
 
 .book-direct-label {
-  font-size: 13px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--ink-muted);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
-.book-direct-links {
+.book-direct-actions {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  margin-bottom: 18px;
+  gap: 10px;
 }
 
-.book-service-chip {
-  display: inline-flex;
+.book-direct-btn {
+  display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 28px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(11, 11, 10, 0.09);
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid rgba(11, 11, 10, 0.18);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.book-direct-btn:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.book-direct-btn.is-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.book-direct-btn.is-primary:hover {
+  background: #1d1d1b;
+}
+
+.book-direct-btn .btn-arrow {
+  margin-inline-start: auto;
+  opacity: 0.7;
+}
+
+.book-direct-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.book-direct-loc {
+  margin-top: 12px;
   font-size: 13px;
+  color: var(--ink-muted);
+}
+
+/* Elevated Warm-Ivory Gallery-Paper Booking Sheet */
+.book-sheet {
+  background: #f5f3ee;
+  border: 1px solid rgba(11, 11, 10, 0.14);
+  border-radius: 24px;
+  padding: 36px 38px 34px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.13);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.book-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-bottom: 30px;
+  margin-bottom: 30px;
+  border-bottom: 1px solid rgba(11, 11, 10, 0.11);
+}
+
+.book-section.is-last {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.book-section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.book-section-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.book-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(20px, 2.2vw, 25px);
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
 
-.book-service-clear {
-  font-size: 15px;
-  line-height: 1;
-  opacity: 0.6;
+.book-tap-pill {
+  margin-inline-start: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(11, 11, 10, 0.07);
+  color: var(--ink-muted);
 }
 
-.book-service-clear:hover {
-  opacity: 1;
-}
-
-.book-form {
+/* Tactile Clickable Selector Chips */
+.choice-grid {
   display: flex;
-  flex-direction: column;
-  gap: 34px;
-  padding-top: 6px;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.choice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid rgba(11, 11, 10, 0.2);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+}
+
+.choice-chip:hover {
+  border-color: var(--ink);
+  background: #faf9f6;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+}
+
+.choice-chip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.choice-chip .choice-check {
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.choice-chip.is-selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(11, 11, 10, 0.22);
+}
+
+.choice-chip.is-selected .choice-check {
+  display: inline-block;
+  color: #4ade80;
+}
+
+.choice-grid.is-compact .choice-chip {
+  padding: 9px 14px;
+  font-size: 13.5px;
 }
 
 .field-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .field-label {
   font-size: 13.5px;
-  color: var(--ink-muted);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.005em;
 }
 
+.field-req {
+  color: #b91c1c;
+}
+
+/* High-Contrast Boxed Text Inputs & Textarea */
 .field-input,
 .field-textarea {
   width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--rule-strong);
-  padding: 10px 0 12px;
+  background: #ffffff;
+  border: 1.5px solid rgba(11, 11, 10, 0.24);
+  border-radius: 12px;
+  padding: 13px 15px;
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 15.5px;
   color: var(--ink);
   outline: none;
-  border-radius: 0;
-  transition: border-color 0.2s ease;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.field-input {
+  min-height: 48px;
+}
+
+.field-input:hover,
+.field-textarea:hover {
+  border-color: rgba(11, 11, 10, 0.48);
 }
 
 .field-input:focus,
 .field-textarea:focus {
-  border-bottom-color: var(--ink);
+  border-color: var(--ink);
+  background: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(11, 11, 10, 0.12);
 }
 
 .field-textarea {
-  min-height: 180px;
+  min-height: 122px;
   resize: vertical;
   line-height: 1.55;
 }
 
 .field-input::placeholder,
 .field-textarea::placeholder {
-  color: var(--ink-soft);
+  color: rgba(11, 11, 10, 0.44);
 }
 
+/* Primary & Secondary Booking Action Buttons */
 .book-submit-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.book-wa-cta {
+  flex: 1 1 260px;
+  display: inline-flex;
   align-items: center;
-  gap: 20px;
-  margin-top: 4px;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 22px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 12px 28px rgba(11, 11, 10, 0.24);
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.book-wa-cta:hover {
+  background: #1a1a18;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(11, 11, 10, 0.3);
+}
+
+.book-wa-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #25d366;
+  color: #062812;
+  flex-shrink: 0;
+}
+
+.book-email-cta {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 56px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid rgba(11, 11, 10, 0.26);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.book-email-cta:hover {
+  border-color: var(--ink);
+  background: #faf9f6;
+  transform: translateY(-1px);
 }
 
 .book-privacy-note {
-  font-size: 13px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
   color: var(--ink-muted);
 }
 
@@ -2332,55 +2607,119 @@ body.explore-open .menu-icon .line {
 /* WhatsApp Quotation Configurator Form Enhancements */
 .field-select {
   width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--rule-strong);
-  padding: 10px 0 12px;
+  min-height: 48px;
+  background: #ffffff;
+  border: 1.5px solid rgba(11, 11, 10, 0.24);
+  border-radius: 12px;
+  padding: 12px 15px;
   font-family: inherit;
-  font-size: 17px;
+  font-size: 15.5px;
   color: var(--ink);
   outline: none;
-  border-radius: 0;
   cursor: pointer;
 }
 
 .field-select:focus {
-  border-bottom-color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3.5px rgba(11, 11, 10, 0.12);
 }
 
 .form-two-col {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 26px 28px;
+  gap: 18px 20px;
+}
+
+.wa-preview-card {
+  border-radius: 16px;
+  border: 1.5px solid rgba(11, 11, 10, 0.14);
+  background: #eceae3;
+  overflow: hidden;
+}
+
+.wa-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  background: rgba(11, 11, 10, 0.05);
+  border-bottom: 1px solid rgba(11, 11, 10, 0.08);
+}
+
+.wa-preview-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.wa-copy-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 11, 10, 0.2);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.wa-copy-btn:hover {
+  border-color: var(--ink);
+}
+
+.wa-copy-btn.is-copied {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
 }
 
 .wa-preview-box {
-  padding: 20px 22px;
-  border: 1px solid var(--rule-strong);
-  background: rgba(255, 255, 255, 0.18);
+  padding: 16px 18px;
   font-size: 13.5px;
-  line-height: 1.58;
+  line-height: 1.6;
   white-space: pre-wrap;
   color: var(--ink);
 }
 
-.wa-preview-label {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-muted);
-  margin-bottom: 10px;
-}
-
 .form-error {
-  color: #7f1d1d;
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 600;
   display: none;
 }
 
 .form-error.is-visible {
   display: block;
+}
+
+@media (max-width: 960px) {
+  .book-intro {
+    position: static;
+  }
+  .book-sheet {
+    padding: 24px 20px 24px;
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .book-wa-cta,
+  .book-email-cta {
+    width: 100%;
+    flex: 1 1 100%;
+  }
 }
 
 /* Floating Subtle WhatsApp Action Button (Desktop & Mobile) */
