@@ -37,6 +37,27 @@
     return ((val % period) + period) % period;
   }
 
+  function gcd(a, b) {
+    return b === 0 ? a : gcd(b, a % b);
+  }
+
+  /**
+   * Picks a vertical tile stride coprime to the series frame count so scrolling
+   * horizontally, vertically, or diagonally cycles through every photo in the group.
+   */
+  function getVerticalStep(count) {
+    if (count <= 3) return 1;
+    for (let s = 2; s < count; s++) {
+      if (gcd(s, count) === 1 && (s + 1) % count !== 0 && (s - 1) % count !== 0) {
+        return s;
+      }
+    }
+    for (let s = 2; s < count; s++) {
+      if (gcd(s, count) === 1) return s;
+    }
+    return 1;
+  }
+
   /**
    * Computes authentic camera-lens blur radius (in px) for a card based on its
    * physical plane relative to the currently focused plane.
@@ -230,8 +251,19 @@
       card.appendChild(caption);
       stage.appendChild(card);
 
+      function setFrame(fIdx) {
+        if (cardState[idx].activeFrame === fIdx) return;
+        cardState[idx].activeFrame = fIdx;
+        if (imgs[fIdx]) imgs[fIdx].loading = 'eager';
+        imgs.forEach((im, i) => im.classList.toggle('is-active', i === fIdx));
+        segs.forEach((sg, i) => sg.classList.toggle('is-active', i === fIdx));
+        badge.textContent = `${fIdx + 1}/${series.frames.length}`;
+      }
+
       const centerX = (w.x + w.w * 0.5) * SPACE_EXPAND;
       const centerY = (w.y + w.h * 0.5) * SPACE_EXPAND;
+      const baseTileX = Math.floor(centerX / WORLD_W);
+      const baseTileY = Math.floor(centerY / WORLD_H);
       cardEls.push({
         card,
         media,
@@ -243,20 +275,18 @@
         w,
         centerX,
         centerY,
+        baseTileX,
+        baseTileY,
+        curTileX: baseTileX,
+        curTileY: baseTileY,
+        verticalStep: getVerticalStep(series.frames.length),
+        setFrame,
         screenX: 0,
         screenY: 0,
         screenW: w.w,
         screenH: w.h,
         microScale: 0.997
       });
-
-      function setFrame(fIdx) {
-        if (cardState[idx].activeFrame === fIdx) return;
-        cardState[idx].activeFrame = fIdx;
-        imgs.forEach((im, i) => im.classList.toggle('is-active', i === fIdx));
-        segs.forEach((sg, i) => sg.classList.toggle('is-active', i === fIdx));
-        badge.textContent = `${fIdx + 1}/${series.frames.length}`;
-      }
 
       function updateCaptionSide() {
         const r = card.getBoundingClientRect();
@@ -265,9 +295,14 @@
         caption.classList.toggle('pos-bottom', !isLower);
       }
 
-      card.addEventListener('mouseenter', () => {
+      let scrubOriginX = null;
+      let scrubUnlocked = false;
+
+      card.addEventListener('mouseenter', (e) => {
         if (dragActive) return;
         focusedIndex = idx;
+        scrubOriginX = e.clientX;
+        scrubUnlocked = false;
         applyOpticalBlur();
         updateCaptionSide();
         imgs.forEach((im) => {
@@ -279,8 +314,15 @@
         if (dragActive) return;
         if (focusedIndex !== idx) {
           focusedIndex = idx;
+          scrubOriginX = e.clientX;
+          scrubUnlocked = false;
           applyOpticalBlur();
           updateCaptionSide();
+        }
+        if (scrubOriginX === null) scrubOriginX = e.clientX;
+        if (!scrubUnlocked) {
+          if (Math.abs(e.clientX - scrubOriginX) < 22) return;
+          scrubUnlocked = true;
         }
         const rect = card.getBoundingClientRect();
         if (!rect.width) return;
@@ -290,6 +332,8 @@
       });
 
       card.addEventListener('mouseleave', () => {
+        scrubOriginX = null;
+        scrubUnlocked = false;
         if (focusedIndex === idx) {
           focusedIndex = -1;
           applyOpticalBlur();
@@ -635,10 +679,25 @@
         const planeCamX = homeX + (camX - homeX + smoothCursorX) * depth;
         const planeCamY = homeY + (camY - homeY + smoothCursorY) * depth;
 
-        const relX =
-          wrapMod(item.centerX - planeCamX + periodW * 0.5, periodW) - periodW * 0.5;
-        const relY =
-          wrapMod(item.centerY - planeCamY + periodH * 0.5, periodH) - periodH * 0.5;
+        const rawX = item.centerX - planeCamX + periodW * 0.5;
+        const rawY = item.centerY - planeCamY + periodH * 0.5;
+        const tileX = Math.floor(rawX / periodW);
+        const tileY = Math.floor(rawY / periodH);
+
+        if (tileX !== item.curTileX || tileY !== item.curTileY) {
+          item.curTileX = tileX;
+          item.curTileY = tileY;
+          const totalFrames = item.series.frames.length;
+          if (totalFrames > 1 && i !== focusedIndex) {
+            const dX = tileX - item.baseTileX;
+            const dY = tileY - item.baseTileY;
+            const tileFrame = wrapMod(dX + dY * item.verticalStep, totalFrames);
+            item.setFrame(tileFrame);
+          }
+        }
+
+        const relX = wrapMod(rawX, periodW) - periodW * 0.5;
+        const relY = wrapMod(rawY, periodH) - periodH * 0.5;
 
         const targetMicro = i === focusedIndex ? 1.016 : 0.996;
         item.microScale = lerp(item.microScale, targetMicro, 0.12);
