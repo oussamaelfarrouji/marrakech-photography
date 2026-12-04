@@ -205,11 +205,21 @@
       return typeof window.MP_THUMB === 'function' ? window.MP_THUMB(src) : resolveFull(src);
     }
 
-    function hydrateImg(img, priority) {
-      if (!img || img.dataset.loaded) return;
+    function hydrateImg(img, priority, onReady) {
+      if (!img) return;
+      if (img.dataset.loaded) {
+        if (onReady) {
+          if (img.complete && img.naturalWidth > 0) onReady();
+          else img.addEventListener('load', onReady, { once: true });
+        }
+        return;
+      }
       img.dataset.loaded = '1';
       if (priority && 'fetchPriority' in img) {
         img.fetchPriority = priority;
+      }
+      if (onReady) {
+        img.addEventListener('load', onReady, { once: true });
       }
       img.loading = 'eager';
       img.src = img.dataset.src;
@@ -224,12 +234,10 @@
       card.dataset.index = String(idx);
       card.style.width = `${w.w}px`;
       card.style.height = `${w.h}px`;
-      card.style.visibility = 'hidden';
       card.setAttribute('aria-label', `${series.title} — ${series.category}, ${series.year}`);
 
       const media = document.createElement('div');
       media.className = 'wall-card-media';
-      media.style.backgroundColor = series.ambient || '#8b877f';
       // Set initial idle optical blur immediately
       media.style.setProperty('--b', `${getOpticalBlurPx(w.plane, false, -1)}px`);
 
@@ -276,23 +284,35 @@
       card.appendChild(caption);
       stage.appendChild(card);
 
-      let itemRef = null;
-      function setFrame(fIdx) {
-        if (cardState[idx].activeFrame === fIdx) return;
+      let pendingFrame = -1;
+      function commitFrame(fIdx) {
         cardState[idx].activeFrame = fIdx;
-        if (itemRef && itemRef.isNearViewport) {
-          hydrateImg(imgs[fIdx], 'auto');
-        }
         imgs.forEach((im, i) => im.classList.toggle('is-active', i === fIdx));
         segs.forEach((sg, i) => sg.classList.toggle('is-active', i === fIdx));
         badge.textContent = `${fIdx + 1}/${series.frames.length}`;
+      }
+
+      function setFrame(fIdx, immediate) {
+        if (cardState[idx].activeFrame === fIdx) return;
+        const targetImg = imgs[fIdx];
+        if (!targetImg) return;
+        pendingFrame = fIdx;
+        if (immediate || (targetImg.dataset.loaded && targetImg.complete && targetImg.naturalWidth > 0)) {
+          hydrateImg(targetImg, 'auto');
+          commitFrame(fIdx);
+        } else {
+          // Keep current loaded photo visible until the new photo finishes loading (zero blank boxes!)
+          hydrateImg(targetImg, 'low', () => {
+            if (pendingFrame === fIdx) commitFrame(fIdx);
+          });
+        }
       }
 
       const centerX = (w.x + w.w * 0.5) * SPACE_EXPAND;
       const centerY = (w.y + w.h * 0.5) * SPACE_EXPAND;
       const baseTileX = Math.floor(centerX / WORLD_W);
       const baseTileY = Math.floor(centerY / WORLD_H);
-      itemRef = {
+      cardEls.push({
         card,
         media,
         imgs,
@@ -309,15 +329,12 @@
         curTileY: baseTileY,
         verticalStep: getVerticalStep(series.frames.length),
         setFrame,
-        visible: false,
-        isNearViewport: false,
         screenX: 0,
         screenY: 0,
         screenW: w.w,
         screenH: w.h,
         microScale: 0.997
-      };
-      cardEls.push(itemRef);
+      });
 
       function updateCaptionSide() {
         const r = card.getBoundingClientRect();
@@ -357,7 +374,7 @@
         if (!rect.width) return;
         const pct = clamp((e.clientX - rect.left) / rect.width, 0, 0.9999);
         const fIdx = Math.floor(pct * series.frames.length);
-        setFrame(fIdx);
+        setFrame(fIdx, true);
       });
 
       card.addEventListener('mouseleave', () => {
@@ -701,8 +718,7 @@
       // Position every card seamlessly across its parallax depth plane + crisp focus lift
       const homeX = WORLD_W * 0.5;
       const homeY = WORLD_H * 0.5;
-      const preloadMargin = Math.max(vw, vh) * 0.45;
-      const cullMargin = 140;
+      const preloadMargin = Math.max(vw, vh) * 0.55;
 
       for (let i = 0; i < cardEls.length; i++) {
         const item = cardEls[i];
@@ -724,7 +740,7 @@
             const dX = tileX - item.baseTileX;
             const dY = tileY - item.baseTileY;
             const tileFrame = wrapMod(dX + dY * item.verticalStep, totalFrames);
-            item.setFrame(tileFrame);
+            item.setFrame(tileFrame, false);
           }
         }
 
@@ -750,39 +766,30 @@
           screenX < vw + preloadMargin &&
           screenY + screenH > -preloadMargin &&
           screenY < vh + preloadMargin;
-        const inView =
-          screenX + screenW > -cullMargin &&
-          screenX < vw + cullMargin &&
-          screenY + screenH > -cullMargin &&
-          screenY < vh + cullMargin;
-
-        item.isNearViewport = inPreload;
 
         if (inPreload) {
           const activeImg = item.imgs[cardState[i].activeFrame];
-          hydrateImg(activeImg, inView ? 'high' : 'low');
+          hydrateImg(activeImg, 'high');
         }
 
-        const shouldShow = inView || i === focusedIndex;
-        if (item.visible !== shouldShow) {
-          item.visible = shouldShow;
-          item.card.style.visibility = shouldShow ? '' : 'hidden';
-        }
-        if (shouldShow) {
-          item.card.style.transform = `translate3d(${screenX.toFixed(2)}px, ${screenY.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
-        }
+        item.card.style.transform = `translate3d(${screenX.toFixed(2)}px, ${screenY.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
       }
 
-      // Update live photo-sampled ambient backdrop every 3rd frame for ultra-smooth 60-120fps
-      if (frameCount % 3 === 1 || frameCount < 8) {
+      // Update live photo-sampled ambient backdrop every 2nd frame for ultra-smooth 60fps
+      if (frameCount % 2 === 1 || frameCount < 8) {
         drawAmbientGlow(vw, vh);
       }
 
       rafId = requestAnimationFrame(tick);
     }
 
-    // Run first frame immediately so visible hero thumbnails start fetching on ms 0
+    // Run first frame immediately so visible hero WebPs load on ms 0,
+    // then gently warm the remaining cover thumbnails 180ms later so scrolling never sees blank cards
     tick();
+    const warmTimer = setTimeout(() => {
+      cardEls.forEach((item) => hydrateImg(item.imgs[0], 'low'));
+    }, 180);
+    cleanupFns.push(() => clearTimeout(warmTimer));
   }
 
   function unmount() {
