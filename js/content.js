@@ -9,7 +9,7 @@
       slug: "wedding-photography",
       bookingLabel: { en: "Wedding Photography", fr: "Photographie de mariage", ar: "تصوير الأعراس" },
       hero: "photos/couples/candlelit-couples/04.jpg",
-      relatedSeries: ["candlelit-couples", "marrakech-soiree", "noir-evening-gowns"],
+      relatedSeries: ["emerald-riad-vows", "candlelit-couples", "marrakech-soiree", "noir-evening-gowns"],
       suitableLocations: ["palmeraie", "marrakech-medina", "agafay-desert", "marrakech-gardens-and-palaces"],
       en: {
         name: "Wedding Photography",
@@ -68,7 +68,7 @@
       slug: "couple-photoshoots",
       bookingLabel: { en: "Couple Photoshoot", fr: "Séance photo couple", ar: "جلسة تصوير أزواج" },
       hero: "photos/couples/candlelit-couples/01.jpg",
-      relatedSeries: ["candlelit-couples", "golden-hour-terrace", "botanical-twilight"],
+      relatedSeries: ["koutoubia-medina-walk", "ben-youssef-romance", "emerald-riad-vows", "candlelit-couples", "golden-hour-terrace"],
       suitableLocations: ["marrakech-medina", "agafay-desert", "palmeraie", "marrakech-gardens-and-palaces"],
       en: {
         name: "Couple Photoshoots",
@@ -186,7 +186,7 @@
       slug: "proposal-photography",
       bookingLabel: { en: "Proposal Photography", fr: "Demande en mariage", ar: "تصوير طلب الزواج" },
       hero: "photos/couples/candlelit-couples/02.jpg",
-      relatedSeries: ["candlelit-couples", "velvet-tailoring", "botanical-twilight"],
+      relatedSeries: ["emerald-riad-vows", "koutoubia-medina-walk", "candlelit-couples", "velvet-tailoring", "botanical-twilight"],
       suitableLocations: ["agafay-desert", "marrakech-gardens-and-palaces", "palmeraie", "marrakech-medina"],
       en: {
         name: "Proposal Photography",
@@ -304,7 +304,7 @@
       slug: "portrait-photography",
       bookingLabel: { en: "Portrait Photography", fr: "Portrait", ar: "تصوير البورتريه" },
       hero: "photos/portraits/banquette-rose/01.jpg",
-      relatedSeries: ["banquette-rose", "moorish-arch-duo", "men-of-marrakech"],
+      relatedSeries: ["banquette-rose", "candlelight-fez-portraits", "atlas-rooftop-light", "chiaroscuro-studio-portraits", "moorish-arch-duo", "men-of-marrakech"],
       suitableLocations: ["marrakech-medina", "marrakech-gardens-and-palaces", "palmeraie", "agafay-desert"],
       en: {
         name: "Portrait Photography",
@@ -363,7 +363,7 @@
       slug: "event-photography",
       bookingLabel: { en: "Event Photography", fr: "Événement", ar: "تصوير الفعاليات" },
       hero: "photos/events/marrakech-soiree/03.jpg",
-      relatedSeries: ["marrakech-soiree", "amber-table-stories", "noir-evening-gowns"],
+      relatedSeries: ["medina-dinner-nights", "palmeraie-desert-safari", "marrakech-soiree", "amber-table-stories", "noir-evening-gowns"],
       suitableLocations: ["marrakech-medina", "palmeraie", "agafay-desert", "marrakech-gardens-and-palaces"],
       en: {
         name: "Event Photography",
@@ -419,7 +419,7 @@
       slug: "commercial-photography",
       bookingLabel: { en: "Commercial Photography", fr: "Photographie commerciale", ar: "تصوير تجاري" },
       hero: "photos/editorial/velvet-tailoring/01.jpg",
-      relatedSeries: ["velvet-tailoring", "champagne-velvet-muse", "vintage-library-notes", "emerald-ivory"],
+      relatedSeries: ["morocco-automotive-campaign", "riad-courtyard-architecture", "villa-interiors-gardens", "velvet-tailoring", "moroccan-artisan-craft", "candlelit-salon-interiors"],
       suitableLocations: ["marrakech-medina", "palmeraie", "ourika-valley", "marrakech-gardens-and-palaces"],
       en: {
         name: "Commercial & Hospitality Photography",
@@ -478,7 +478,7 @@
       slug: "travel-photography",
       bookingLabel: { en: "Travel Photography", fr: "Photographie de voyage", ar: "تصوير السفر" },
       hero: "photos/portraits/red-fez-portraits/01.jpg",
-      relatedSeries: ["red-fez-portraits", "golden-hour-terrace", "botanical-twilight"],
+      relatedSeries: ["palmeraie-desert-safari", "desert-dusk-horizons", "koutoubia-medina-walk", "atlas-rooftop-light", "red-fez-portraits"],
       suitableLocations: ["marrakech-medina", "agafay-desert", "atlas-mountains", "essaouira", "ourika-valley"],
       en: {
         name: "Travel Photography",
@@ -540,7 +540,7 @@
       bookingLabel: { en: "Marrakech Medina", fr: "Médina de Marrakech", ar: "المدينة العتيقة بمراكش" },
       hero: "photos/portraits/red-fez-portraits/01.jpg",
       relatedServices: ["couple-photoshoots", "portrait-photography", "travel-photography", "family-photography"],
-      relatedSeries: ["red-fez-portraits", "golden-hour-terrace", "banquette-rose"],
+      relatedSeries: ["koutoubia-medina-walk", "ben-youssef-romance", "medina-personal-brand", "riad-courtyard-architecture", "red-fez-portraits", "banquette-rose"],
       en: {
         name: "Marrakech Medina",
         seoTitle: "Marrakech Medina Photoshoot — Best Alleys, Riads & Morning Light",
@@ -611,7 +611,7 @@
       bookingLabel: { en: "Agafay Desert", fr: "Désert d’Agafay", ar: "صحراء أكفاي" },
       hero: "photos/editorial/velvet-tailoring/02.jpg",
       relatedServices: ["couple-photoshoots", "proposal-photography", "maternity-photography", "wedding-photography"],
-      relatedSeries: ["velvet-tailoring", "champagne-velvet-muse", "candlelit-couples"],
+      relatedSeries: ["desert-dusk-horizons", "palmeraie-desert-safari", "velvet-tailoring", "candlelit-couples"],
       en: {
         name: "Agafay Desert",
         seoTitle: "Agafay Desert Photoshoot — Sunset Photographer Near Marrakech",
@@ -682,7 +682,7 @@
       bookingLabel: { en: "Palmeraie", fr: "Palmeraie", ar: "واحة النخيل (بالموري)" },
       hero: "photos/portraits/moorish-arch-duo/01.jpg",
       relatedServices: ["wedding-photography", "couple-photoshoots", "family-photography", "maternity-photography"],
-      relatedSeries: ["moorish-arch-duo", "marrakech-soiree", "emerald-ivory"],
+      relatedSeries: ["palmeraie-desert-safari", "villa-interiors-gardens", "moorish-arch-duo", "marrakech-soiree"],
       en: {
         name: "Palmeraie",
         seoTitle: "Palmeraie Marrakech Photoshoot — Palm Groves, Villas & Sunset Light",
@@ -750,7 +750,7 @@
       bookingLabel: { en: "Marrakech Gardens & Palaces", fr: "Jardins & Palais de Marrakech", ar: "حدائق وقصور مراكش" },
       hero: "photos/portraits/botanical-twilight/01.jpg",
       relatedServices: ["couple-photoshoots", "portrait-photography", "maternity-photography", "family-photography"],
-      relatedSeries: ["botanical-twilight", "vintage-library-notes", "moorish-arch-duo"],
+      relatedSeries: ["ben-youssef-romance", "emerald-riad-vows", "riad-courtyard-architecture", "botanical-twilight", "vintage-library-notes"],
       en: {
         name: "Marrakech Gardens and Palaces",
         seoTitle: "Marrakech Gardens & Palaces Photoshoot — Courtyard & Heritage Photography",
@@ -884,7 +884,7 @@
       bookingLabel: { en: "Atlas Mountains", fr: "Montagnes de l’Atlas", ar: "جبال الأطلس" },
       hero: "photos/personal-brand/men-of-marrakech/01.jpg",
       relatedServices: ["travel-photography", "couple-photoshoots", "proposal-photography", "wedding-photography"],
-      relatedSeries: ["men-of-marrakech", "golden-hour-terrace"],
+      relatedSeries: ["atlas-rooftop-light", "desert-dusk-horizons", "men-of-marrakech", "golden-hour-terrace"],
       en: {
         name: "Atlas Mountains",
         seoTitle: "Atlas Mountains Photoshoot — Epic Mountain Photography in Morocco",
@@ -952,7 +952,7 @@
       bookingLabel: { en: "Essaouira", fr: "Essaouira", ar: "الصويرة" },
       hero: "photos/personal-brand/vintage-library-notes/01.jpg",
       relatedServices: ["couple-photoshoots", "travel-photography", "wedding-photography", "portrait-photography"],
-      relatedSeries: ["vintage-library-notes", "banquette-rose"],
+      relatedSeries: ["morocco-automotive-campaign", "medina-personal-brand", "vintage-library-notes", "banquette-rose"],
       en: {
         name: "Essaouira",
         seoTitle: "Essaouira Photoshoot — Coastal Medina & Atlantic Beach Photographer",

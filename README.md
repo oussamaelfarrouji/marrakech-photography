@@ -28,7 +28,7 @@ node scripts/build-seo.js
 
 ## Replacing Portfolio Photos
 
-All 14 original portfolio series live inside `photos/<category>/<series>/01.jpg..04.jpg` plus `photos/about/photographer.jpg`. Replace any photo keeping the same filename (`01.jpg` is the cover) — no build step required for photo swaps.
+All 33 portfolio series (206 photographs) live inside `photos/<category>/<series>/01.jpg..NN.jpg` plus `photos/about/photographer.jpg`. Replace any photo keeping the same filename (`01.jpg` is the cover) — no build step required for photo swaps.
 
 ## Publishing Updates to GitHub Pages
 

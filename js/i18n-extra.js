@@ -21,7 +21,26 @@
         "champagne-velvet-muse": { title: "Champagne & Crimson", location: "Marrakech, Morocco", client: "Private editorial", note: "Warm amber lamplight, gilded mirrors, and evening silhouettes photographed in Marrakech's hidden bars." },
         "golden-hour-terrace": { title: "Golden Hour Terrace", location: "Medina Terraces, Marrakech", client: "Private sessions", note: "Late-afternoon sun pouring across terrace windows, straw hats, rosé glasses, and warm terracotta walls." },
         "botanical-twilight": { title: "Botanical Twilight", location: "Marrakech Rooftops", client: "Private sessions", note: "Blue hour above the Medina when trailing greenery meets glowing glass lanterns and warm candlelight." },
-        "amber-table-stories": { title: "Amber Table Stories", location: "Marrakech, Morocco", client: "Hospitality & Events", note: "Candid moments of conversation, Moroccan tea rituals, and warm laughter around evening tables." }
+        "amber-table-stories": { title: "Amber Table Stories", location: "Marrakech, Morocco", client: "Hospitality & Events", note: "Candid moments of conversation, Moroccan tea rituals, and warm laughter around evening tables." },
+        "morocco-automotive-campaign": { title: "Grand Tour Morocco", location: "Rabat & Morocco Coast", client: "Automotive Campaign", note: "Location automotive photography pairing contemporary design with monumental Moroccan stone arches, palm boulevards, and coastal horizons." },
+        "ben-youssef-romance": { title: "Courtyard of Zellige", location: "Ben Youssef Madrasa, Marrakech", client: "Private couple", note: "Intimate couple portraits framed by hand-carved stucco, geometric zellige mosaic walls, and upper cedarwood galleries." },
+        "koutoubia-medina-walk": { title: "Under Ochre Arches", location: "Koutoubia & Medina, Marrakech", client: "Private couple", note: "A sunlit walking session winding through rose-ochre Medina passages, carved archways, and the open esplanade beneath Koutoubia." },
+        "emerald-riad-vows": { title: "Emerald Riad Vows", location: "Marrakech Riad Courtyard", client: "Private wedding", note: "Traditional emerald Moroccan attire photographed amidst turquoise zellige basins, white arches, and quiet garden light." },
+        "palmeraie-desert-safari": { title: "Palmeraie Desert Safari", location: "Palmeraie & Dunes, Marrakech", client: "Travel Experience", note: "Vibrant kaftans, camel rides, off-road buggies, and sunlit mint tea poured beneath woven Berber camp canopies." },
+        "desert-dusk-horizons": { title: "Desert Dusk & Balloons", location: "Agafay & Marrakech Skies", client: "Desert Escape", note: "Luxury desert camps, golden dune mornings, hot-air balloons drifting over Marrakech, and tranquil blue-hour pool reflections." },
+        "medina-personal-brand": { title: "Souk & Riad Portraits", location: "Medina & Coast, Morocco", client: "Founder Portrait Session", note: "Natural-light personal brand portraits walking through historic souk alleys, carved riad balconies, and sunlit coastal walls." },
+        "riad-courtyard-architecture": { title: "Sanctuaries of Light", location: "Medina Riads, Marrakech", client: "Riad & Hospitality Architecture", note: "Architectural studies of traditional Marrakech riads — emerald courtyard pools, sculpted plasterwork, carved cedar doors, and quiet salons." },
+        "villa-interiors-gardens": { title: "Minimalist Villa & Gardens", location: "Palmeraie & Marrakech Outskirts", client: "Boutique Hospitality", note: "Warm minimalist suites, woven rattan lighting, sunlit poolside architecture, and tranquil sunset gardens around Marrakech." },
+        "chiaroscuro-studio-portraits": { title: "Chiaroscuro & Studio", location: "Marrakech Studio & Lounges", client: "Editorial Portraits", note: "Sculpted monochrome spotlight portraits paired with bold evening fashion and moody editorial frames." },
+        "moroccan-artisan-craft": { title: "Moroccan Craft Objects", location: "Marrakech Studio", client: "Artisan Lookbook", note: "Clean studio e-commerce photography highlighting full-grain Moroccan leatherwork and hand-turned thuya burl wood." },
+        "ivory-suit-editorial": { title: "Ivory Suit & Mirror Light", location: "Marrakech Salon", client: "Fashion Editorial", note: "Sharp ivory tailoring, hand-painted straw headwear, and warm brass mirror reflections across candlelit Marrakech rooms." },
+        "velvet-noir-salon": { title: "Velvet Noir & Salon", location: "Medina Salons, Marrakech", client: "Marrakech Nights", note: "Tailored black silhouettes, crimson velvet lounges, crystal chandeliers, and moody after-hours salon atmosphere." },
+        "gilded-bar-muse": { title: "Candlelight at the Bar", location: "Marrakech, Morocco", client: "Hospitality Editorial", note: "Amber candlelight, sculpted bronze accents, backlit spirits, and glowing evening portraits at Marrakech's signature bar." },
+        "candlelight-fez-portraits": { title: "Flame & Crimson Fez", location: "Medina, Marrakech", client: "Private portrait session", note: "Intimate portraits illuminated by single taper candles, vintage rotary phones, and traditional crimson Moroccan fez hats." },
+        "emerald-bar-gentleman": { title: "Evening in the Library Bar", location: "Marrakech Salon", client: "Personal Brand Session", note: "Relaxed evening portraits set against deep emerald lacquer walls, antique bookcases, and warm brass lamps." },
+        "atlas-rooftop-light": { title: "Rooftops & Atlas Light", location: "Medina Rooftops & Atlas Views", client: "Marrakech Travelers", note: "Golden-hour sunsets above Koutoubia, terrace coffee overlooking snow-dusted Atlas peaks, and warm afternoon sunbeams." },
+        "medina-dinner-nights": { title: "Rhythm of Marrakech Nights", location: "Medina, Marrakech", client: "Private Dining & Shows", note: "Live Moroccan dance performances, festive candlelit dinners, and vibrant social toasts under Marrakech's night sky." },
+        "candlelit-salon-interiors": { title: "The Gilded Dining Room", location: "Marrakech, Morocco", client: "Hospitality Interiors", note: "Botanical ceilings, crimson velvet seating, brass candelabras, and crisp white linens captured from afternoon sun to midnight glow." }
       }
     },
     fr: {
@@ -40,7 +59,26 @@
         "champagne-velvet-muse": { title: "Champagne & Carmin", location: "Marrakech, Maroc", client: "Éditorial privé", note: "Lampes ambrées, miroirs dorés et silhouettes du soir dans les bars confidentiels de Marrakech." },
         "golden-hour-terrace": { title: "Terrasse à l’Heure Dorée", location: "Terrasses de la Médina", client: "Séances privées", note: "Soleil couchant sur les fenêtres de terrasse, chapeaux de paille, verres de rosé et murs terracotta." },
         "botanical-twilight": { title: "Crépuscule Botanique", location: "Toits de Marrakech", client: "Séances privées", note: "L’heure bleue au-dessus de la Médina, où la verdure rencontre les lanternes et la chaleur des bougies." },
-        "amber-table-stories": { title: "Histoires de Table Ambrée", location: "Marrakech, Maroc", client: "Hôtellerie & Événements", note: "Instants spontanés de conversation, rituels du thé marocain et éclats de rire autour de tables illuminées." }
+        "amber-table-stories": { title: "Histoires de Table Ambrée", location: "Marrakech, Maroc", client: "Hôtellerie & Événements", note: "Instants spontanés de conversation, rituels du thé marocain et éclats de rire autour de tables illuminées." },
+        "morocco-automotive-campaign": { title: "Grand Tour Maroc", location: "Rabat & Côte Marocaine", client: "Campagne Automobile", note: "Photographie automobile sur site associant lignes contemporaines, arches monumentales, avenues de palmiers et horizons côtiers." },
+        "ben-youssef-romance": { title: "Cour de Zellige", location: "Médersa Ben Youssef, Marrakech", client: "Couple privé", note: "Portraits de couple intimes encadrés par le stuc ciselé, les mosaïques de zellige et les galeries en bois de cèdre." },
+        "koutoubia-medina-walk": { title: "Sous les Arches Ocre", location: "Koutoubia & Médina, Marrakech", client: "Couple privé", note: "Balade ensoleillée à travers les ruelles ocre de la Médina, les arches sculptées et l’esplanade face à la Koutoubia." },
+        "emerald-riad-vows": { title: "Vœux au Riad Émeraude", location: "Riad de Marrakech", client: "Mariage privé", note: "Tenues marocaines émeraude photographiées parmi les bassins en zellige turquoise, arches blanches et jardins paisibles." },
+        "palmeraie-desert-safari": { title: "Safari Désert & Palmeraie", location: "Palmeraie & Dunes, Marrakech", client: "Expérience Voyage", note: "Caftans éclatants, balades à dromadaire, buggies dans les dunes et thé à la menthe sous les tentes berbères." },
+        "desert-dusk-horizons": { title: "Crépuscule & Montgolfières", location: "Agafay & Ciel de Marrakech", client: "Évasion Désert", note: "Camps de luxe, dunes dorées, montgolfières au lever du jour et reflets bleutés au bord de la piscine." },
+        "medina-personal-brand": { title: "Portraits Souk & Riad", location: "Médina & Côte, Maroc", client: "Séance Image de Marque", note: "Portraits personnels en lumière naturelle entre souks historiques, balcons sculptés et remparts côtiers." },
+        "riad-courtyard-architecture": { title: "Sanctuaires de Lumière", location: "Riads de la Médina, Marrakech", client: "Architecture & Hôtellerie", note: "Études architecturales de riads traditionnels : bassins émeraude, plâtres sculptés, portes en cèdre et salons feutrés." },
+        "villa-interiors-gardens": { title: "Villa Minimaliste & Jardins", location: "Palmeraie & Environs", client: "Hôtellerie Boutique", note: "Suites minimalistes chaleureuses, luminaires en rotin, piscines ensoleillées et jardins paisibles au coucher du soleil." },
+        "chiaroscuro-studio-portraits": { title: "Clair-Obscur & Studio", location: "Studio & Salons, Marrakech", client: "Portraits Éditoriaux", note: "Portraits studio monochromes sculptés par un projecteur, associés à des silhouettes mode et des cadres nocturnes." },
+        "moroccan-artisan-craft": { title: "Artisanat Marocain", location: "Studio Marrakech", client: "Lookbook Artisanat", note: "Photographie produit épurée mettant en valeur le cuir marocain pleine fleur et la loupe de thuya tournée à la main." },
+        "ivory-suit-editorial": { title: "Tailleur Ivoire & Miroirs", location: "Salon de Marrakech", client: "Éditorial Mode", note: "Tailleur ivoire structuré, chapeau peint à la main et reflets de laiton doré dans les salons illuminés à la bougie." },
+        "velvet-noir-salon": { title: "Velours Noir & Salon", location: "Salons de la Médina", client: "Nuits de Marrakech", note: "Silhouettes noires élégantes, fauteuils en velours carmin, lustres en cristal et atmosphère feutrée en soirée." },
+        "gilded-bar-muse": { title: "Lueurs au Bar Doré", location: "Marrakech, Maroc", client: "Éditorial Hôtellerie", note: "Bougies ambrées, sculptures en bronze et portraits chaleureux autour du comptoir signature de Marrakech." },
+        "candlelight-fez-portraits": { title: "Flamme & Fez Carmin", location: "Médina, Marrakech", client: "Séance Portrait Privée", note: "Portraits intimistes éclairés par la flamme d’une bougie, téléphones rétro et fez marocain rouge." },
+        "emerald-bar-gentleman": { title: "Soirée au Bar Bibliothèque", location: "Salon de Marrakech", client: "Séance Image de Marque", note: "Portraits masculins détendus devant des murs vert émeraude, bibliothèques anciennes et lampes en laiton." },
+        "atlas-rooftop-light": { title: "Toits & Lumière de l’Atlas", location: "Terrasses & Vue Atlas", client: "Voyageurs à Marrakech", note: "Couchers de soleil dorés face à la Koutoubia, café en terrasse devant les sommets enneigés de l’Atlas et rayons d’après-midi." },
+        "medina-dinner-nights": { title: "Rythme des Nuits à Marrakech", location: "Médina, Marrakech", client: "Dîners & Spectacles", note: "Spectacles de danse marocaine, dîners festifs aux chandelles et toasts animés sous le ciel nocturne." },
+        "candlelit-salon-interiors": { title: "La Salle à Manger Dorée", location: "Marrakech, Maroc", client: "Intérieurs Hôtellerie", note: "Plafonds botaniques, banquettes en velours rouge, candélabres en laiton et nappes blanches du jour jusqu’à minuit." }
       }
     },
     ar: {
@@ -59,7 +97,26 @@
         "champagne-velvet-muse": { title: "بريق العنبر والقرمزي", location: "مراكش، المغرب", client: "جلسة تحريرية خاصة", note: "إضاءة دافئة ومرايا مذهّبة ولقطات مسائية أنيقة في أرقى صالونات مراكش." },
         "golden-hour-terrace": { title: "تراس الساعة الذهبية", location: "أسطح المدينة العتيقة", client: "جلسات خاصة", note: "شمس الأصيل تتدفق عبر نوافذ التراس مع قبعات القش وجدران مراكش الدافئة." },
         "botanical-twilight": { title: "شفق الحدائق", location: "أسطح مراكش", client: "جلسات خاصة", note: "الساعة الزرقاء فوق المدينة العتيقة حيث يلتقي الأخضر بالفوانيس المتوهجة وضوء الشموع." },
-        "amber-table-stories": { title: "قصص المائدة الدافئة", location: "مراكش، المغرب", client: "ضيافة وفعاليات", note: "لحظات عفوية من الحديث وطقوس الشاي المغربي والضحك الدافئ حول موائد المساء." }
+        "amber-table-stories": { title: "قصص المائدة الدافئة", location: "مراكش، المغرب", client: "ضيافة وفعاليات", note: "لحظات عفوية من الحديث وطقوس الشاي المغربي والضحك الدافئ حول موائد المساء." },
+        "morocco-automotive-campaign": { title: "جولة المغرب للسيارات", location: "الرباط وساحل المغرب", client: "حملة سيارات تجارية", note: "تصوير سيارات في مواقع مغربية أيقونية تجمع بين التصميم العصري والأقواس الحجرية التاريخية والساحل الأطلسي." },
+        "ben-youssef-romance": { title: "فناء الزليج", location: "مدرسة بن يوسف، مراكش", client: "جلسة أزواج خاصة", note: "صور رومانسية حميمة مؤطرة بالجبس المنقوش والزليج المغربي الأصيل وشرفات خشب الأرز." },
+        "koutoubia-medina-walk": { title: "تحت الأقواس الحمراء", location: "الكتبية والمدينة العتيقة، مراكش", client: "جلسة أزواج خاصة", note: "جولة تصوير مشمسة عبر أزقة المدينة العتيقة وأقواسها المنحوتة وساحة الكتبية الشهيرة." },
+        "emerald-riad-vows": { title: "عهود الرياض الزمردي", location: "رياض في مراكش", client: "حفل زفاف خاص", note: "أزياء مغربية تقليدية بلون الزمرد بين أحواض الزليج الفيروزي والأقواس البيضاء وضوء الحديقة الهادئ." },
+        "palmeraie-desert-safari": { title: "مغامرة واحة النخيل والصحراء", location: "النخيل والكثبان، مراكش", client: "تجربة سفر", note: "قفاطين زاهية، جولات الجمال والباجي الصحراوي، وطقوس الشاي بالنعناع تحت خيام أمازيغية." },
+        "desert-dusk-horizons": { title: "غسق الصحراء والمناطيد", location: "أكفاي وسماء مراكش", client: "رحلة صحراوية", note: "مخيمات صحراوية فاخرة، صباح الكثبان الذهبية، مناطيد تحلق فوق مراكش وانعكاسات الساعة الزرقاء." },
+        "medina-personal-brand": { title: "بورتريه السوق والرياض", location: "المدينة العتيقة والساحل، المغرب", client: "جلسة هوية شخصية", note: "صور هوية شخصية بضوء طبيعي بين أزقة الأسواق التاريخية وشرفات الرياض والأسوار الساحلية." },
+        "riad-courtyard-architecture": { title: "ملاذات الضوء والعمارة", location: "رياضات المدينة العتيقة، مراكش", client: "عمارة وضيافة", note: "دراسات معمارية للرياضات المغربية الأصيلة: أحواض زمردية وجبس منحوت وأبواب أرز وصالونات هادئة." },
+        "villa-interiors-gardens": { title: "فيلا عصرية وحدائق", location: "النخيل وضواحي مراكش", client: "ضيافة بوتيك", note: "أجنحة بسيطة دافئة وإضاءة من الخيزران ومسابح مشمسة وحدائق هادئة عند الغروب حول مراكش." },
+        "chiaroscuro-studio-portraits": { title: "الضوء والظل في الاستوديو", location: "استوديو وصالونات مراكش", client: "بورتريه تحريري", note: "صور بورتريه أبيض وأسود بإضاءة درامية مقترنة بلقطات أزياء مسائية راقية." },
+        "moroccan-artisan-craft": { title: "تحف الصناعة التقليدية", location: "استوديو مراكش", client: "كتالوج حرفي", note: "تصوير منتجات احترافي يبرز الجلد المغربي الفاخر وخشب العرعار المنحوت يدويًا." },
+        "ivory-suit-editorial": { title: "البدلة العاجية وانعكاس المرآة", location: "صالون مراكش", client: "تصوير أزياء تحريري", note: "بدلة عاجية أنيقة وقبعة قش مرسومة يدويًا مع انعكاسات المرايا النحاسية الدافئة." },
+        "velvet-noir-salon": { title: "المخمل الأسود والصالون", location: "صالونات المدينة، مراكش", client: "ليالي مراكش", note: "إطلالات سوداء أنيقة ومقاعد مخملية قرمزية وثريات كريستال في أجواء مسائية ساحرة." },
+        "gilded-bar-muse": { title: "أضواء الشموع في البار", location: "مراكش، المغرب", client: "تصوير ضيافة تحريري", note: "شموع عنبرية وتفاصيل برونزية منحوتة ولقطات مسائية دافئة في أرقى صالونات مراكش." },
+        "candlelight-fez-portraits": { title: "وهج الشمعة والطربوش الأحمر", location: "المدينة العتيقة، مراكش", client: "جلسة بورتريه خاصة", note: "صور بورتريه حميمة مضاءة بشمعة دافئة وهواتف كلاسيكية والطربوش المغربي القرمزي." },
+        "emerald-bar-gentleman": { title: "أمسية في صالون المكتبة", location: "صالون مراكش", client: "جلسة هوية شخصية", note: "صور مسائية هادئة أمام جدران زمردية عميقة ومكتبات أثرية ومصابيح نحاسية دافئة." },
+        "atlas-rooftop-light": { title: "الأسطح وإطلالة الأطلس", location: "أسطح المدينة والأطلس", client: "مسافرون في مراكش", note: "غروب الشمس الذهبي فوق الكتبية وقهوة التراس أمام قمم الأطلس المغطاة بالثلوج." },
+        "medina-dinner-nights": { title: "إيقاع ليالي مراكش", location: "المدينة العتيقة، مراكش", client: "عشاء وعروض حية", note: "عروض رقص مغربي حية وعشاءات احتفالية على ضوء الشموع تحت سماء مراكش." },
+        "candlelit-salon-interiors": { title: "قاعة العشاء المذهّبة", location: "مراكش، المغرب", client: "ديكور وضيافة", note: "أسقف نباتية ومقاعد مخملية قرمزية وشمعدانات نحاسية من شمس العصر حتى منتصف الليل." }
       }
     },
     es: {
@@ -78,7 +135,26 @@
         "champagne-velvet-muse": { title: "Champán y Carmesí", location: "Marrakech, Marruecos", client: "Editorial privado", note: "Luz ámbar cálida, espejos dorados y siluetas nocturnas en los bares más exclusivos de Marrakech." },
         "golden-hour-terrace": { title: "Terraza en Hora Dorada", location: "Terrazas de la Medina", client: "Sesiones privadas", note: "Sol de última hora cruzando los ventanales de la terraza, sombreros de paja, copas de rosé y muros terracota." },
         "botanical-twilight": { title: "Crepúsculo Botánico", location: "Azoteas de Marrakech", client: "Sesiones privadas", note: "La hora azul sobre la Medina cuando la vegetación se mezcla con faroles encendidos y velas." },
-        "amber-table-stories": { title: "Historias de Mesa Ámbar", location: "Marrakech, Marruecos", client: "Hospitalidad y Eventos", note: "Instantes espontáneos de conversación, rituales de té marroquí y risas alrededor de mesas nocturnas." }
+        "amber-table-stories": { title: "Historias de Mesa Ámbar", location: "Marrakech, Marruecos", client: "Hospitalidad y Eventos", note: "Instantes espontáneos de conversación, rituales de té marroquí y risas alrededor de mesas nocturnas." },
+        "morocco-automotive-campaign": { title: "Grand Tour Marruecos", location: "Rabat y Costa de Marruecos", client: "Campaña Automotriz", note: "Fotografía automotriz en localización combinando diseño contemporáneo con arcos monumentales, palmeras y horizontes costeros." },
+        "ben-youssef-romance": { title: "Patio de Zellige", location: "Madrasa Ben Youssef, Marrakech", client: "Pareja privada", note: "Retratos íntimos de pareja enmarcados por estuco tallado, mosaicos geométricos de zellige y galerías de cedro." },
+        "koutoubia-medina-walk": { title: "Bajo Arcos Ocre", location: "Koutoubia y Medina, Marrakech", client: "Pareja privada", note: "Paseo soleado por callejones rosados de la Medina, arcos tallados y la explanada abierta frente a la Koutoubia." },
+        "emerald-riad-vows": { title: "Votos en Riad Esmeralda", location: "Patio de Riad, Marrakech", client: "Boda privada", note: "Vestimenta tradicional marroquí en tono esmeralda junto a estanques de zellige turquesa y arcos blancos." },
+        "palmeraie-desert-safari": { title: "Safari en el Palmeral", location: "Palmeraie y Dunas, Marrakech", client: "Experiencia de Viaje", note: "Caftanes vibrantes, paseos en camello, buggies en la arena y té a la menta bajo carpas bereberes." },
+        "desert-dusk-horizons": { title: "Crepúsculo y Globos", location: "Agafay y Cielos de Marrakech", client: "Escapada al Desierto", note: "Campamentos de lujo, dunas doradas, globos aerostáticos al amanecer y reflejos serenos al anochecer." },
+        "medina-personal-brand": { title: "Retratos en Zoco y Riad", location: "Medina y Costa, Marruecos", client: "Sesión de Marca Personal", note: "Retratos de marca personal con luz natural recorriendo zocos históricos, balcones tallados y murallas costeras." },
+        "riad-courtyard-architecture": { title: "Santuarios de Luz", location: "Riads de la Medina, Marrakech", client: "Arquitectura y Hospitalidad", note: "Estudios arquitectónicos de riads tradicionales: patios con piscina esmeralda, yeserías talladas y salones tranquilos." },
+        "villa-interiors-gardens": { title: "Villa Minimalista y Jardines", location: "Palmeraie y Alrededores", client: "Hospitalidad Boutique", note: "Suites minimalistas cálidas, lámparas de ratán, piscinas soleadas y jardines apacibles al atardecer." },
+        "chiaroscuro-studio-portraits": { title: "Claroscuro y Estudio", location: "Estudio y Salones, Marrakech", client: "Retratos Editoriales", note: "Retratos monocromáticos de estudio con foco dramático combinados con moda nocturna y atmósfera editorial." },
+        "moroccan-artisan-craft": { title: "Objetos de Artesanía", location: "Estudio Marrakech", client: "Lookbook Artesanal", note: "Fotografía de producto limpia destacando marroquinería de cuero natural y madera de tuya torneada a mano." },
+        "ivory-suit-editorial": { title: "Traje Marfil y Espejos", location: "Salón de Marrakech", client: "Editorial de Moda", note: "Sastrería marfil impecable, sombrero de paja pintado a mano y cálidos reflejos de latón a la luz de las velas." },
+        "velvet-noir-salon": { title: "Terciopelo Noir y Salón", location: "Salones de la Medina", client: "Noches de Marrakech", note: "Siluetas negras sastre, salones de terciopelo carmesí, lámparas de cristal y ambiente nocturno sofisticado." },
+        "gilded-bar-muse": { title: "Velas en la Barra Dorada", location: "Marrakech, Marruecos", client: "Editorial de Hospitalidad", note: "Luz ámbar de velas, acentos de bronce esculpido y retratos nocturnos en el bar más icónico de Marrakech." },
+        "candlelight-fez-portraits": { title: "Llama y Fez Carmesí", location: "Medina, Marrakech", client: "Sesión de Retrato Privada", note: "Retratos íntimos iluminados por velas altas, teléfonos vintage de disco y el clásico fez rojo marroquí." },
+        "emerald-bar-gentleman": { title: "Tarde en el Bar Biblioteca", location: "Salón de Marrakech", client: "Sesión de Marca Personal", note: "Retratos relajados frente a paredes verde esmeralda, librerías antiguas y cálidas lámparas de latón." },
+        "atlas-rooftop-light": { title: "Azoteas y Luz del Atlas", location: "Azoteas y Vistas al Atlas", client: "Viajeros en Marrakech", note: "Atardeceres dorados sobre la Koutoubia, café en terraza frente a las cumbres del Atlas y rayos cálidos de tarde." },
+        "medina-dinner-nights": { title: "Ritmo de las Noches", location: "Medina, Marrakech", client: "Cenas y Espectáculos", note: "Espectáculos de danza marroquí en vivo, cenas festivas a la luz de las velas y brindis nocturnos." },
+        "candlelit-salon-interiors": { title: "El Comedor Dorado", location: "Marrakech, Marruecos", client: "Interiores de Hospitalidad", note: "Techos botánicos, sillones de terciopelo rojo, candelabros de latón y manteles blancos del sol a la medianoche." }
       }
     },
     de: {
@@ -97,7 +173,26 @@
         "champagne-velvet-muse": { title: "Champagner & Karmin", location: "Marrakesch, Marokko", client: "Privates Editorial", note: "Warmes Lampenlicht, goldene Spiegel und Abendsilhouetten in Marrakeschs verborgenen Bars." },
         "golden-hour-terrace": { title: "Terrasse zur Goldenen Stunde", location: "Medina-Terrassen", client: "Private Shootings", note: "Späte Nachmittagssonne durch Terrassenfenster, Strohhüte, Rosé-Gläser und warme Terrakottawände." },
         "botanical-twilight": { title: "Botanische Dämmerung", location: "Dachterrassen Marrakesch", client: "Private Shootings", note: "Blaue Stunde über der Medina, wenn üppiges Grün auf leuchtende Laternen und Kerzenschein trifft." },
-        "amber-table-stories": { title: "Geschichten im Bernsteinlicht", location: "Marrakesch, Marokko", client: "Hospitality & Events", note: "Ungestellte Gespräche, marokkanische Teerituale und herzliches Lachen am Abendtisch." }
+        "amber-table-stories": { title: "Geschichten im Bernsteinlicht", location: "Marrakesch, Marokko", client: "Hospitality & Events", note: "Ungestellte Gespräche, marokkanische Teerituale und herzliches Lachen am Abendtisch." },
+        "morocco-automotive-campaign": { title: "Grand Tour Marokko", location: "Rabat & Küste Marokkos", client: "Automobilkampagne", note: "On-Location-Automobilfotografie zwischen modernem Design, monumentalen Steinbögen, Palmenalleen und Küstenhorizonten." },
+        "ben-youssef-romance": { title: "Innenhof aus Zellige", location: "Medersa Ben Youssef, Marrakesch", client: "Privatpaar", note: "Intime Paarporträts eingerahmt von geschnitztem Stuck, geometrischen Zellige-Mosaiken und Zedernholzgalerien." },
+        "koutoubia-medina-walk": { title: "Unter Ockerbögen", location: "Koutoubia & Medina, Marrakesch", client: "Privatpaar", note: "Ein sonniger Spaziergang durch rosafarbene Medina-Gassen, geschnitzte Bögen und den weiten Platz vor der Koutoubia." },
+        "emerald-riad-vows": { title: "Eheversprechen im Smaragd-Riad", location: "Riad-Innenhof, Marrakesch", client: "Private Hochzeit", note: "Traditionelle smaragdgrüne marokkanische Gewänder zwischen türkisfarbenen Zellige-Becken und weißen Bögen." },
+        "palmeraie-desert-safari": { title: "Palmeraie-Wüstensafari", location: "Palmeraie & Dünen, Marrakesch", client: "Reiseerlebnis", note: "Farbenfrohe Kaftane, Kamelritte, Offroad-Buggys und sonniger Minztee unter gewebten Berberzelten." },
+        "desert-dusk-horizons": { title: "Wüstendämmerung & Ballons", location: "Agafay & Himmel über Marrakesch", client: "Wüstenauszeit", note: "Luxuriöse Wüstencamps, goldene Dünenmorgen, Heißluftballons und ruhige Poolspiegelungen zur blauen Stunde." },
+        "medina-personal-brand": { title: "Souk & Riad Porträts", location: "Medina & Küste, Marokko", client: "Personal-Brand-Shooting", note: "Authentische Personal-Brand-Porträts bei natürlichem Licht in historischen Souks, Riad-Balkonen und Küstenmauern." },
+        "riad-courtyard-architecture": { title: "Refugien des Lichts", location: "Medina-Riads, Marrakesch", client: "Architektur & Hospitality", note: "Architekturstudien traditioneller Riads: smaragdgrüne Innenhofpools, Stuckornamente, Zedernholztüren und ruhige Salons." },
+        "villa-interiors-gardens": { title: "Minimalistische Villa & Gärten", location: "Palmeraie & Umgebung", client: "Boutique-Hospitality", note: "Warme minimalistische Suiten, Rattanleuchten, sonnige Poolarchitektur und ruhige Sonnenuntergangsgärten." },
+        "chiaroscuro-studio-portraits": { title: "Chiaroscuro & Studio", location: "Studio & Lounges, Marrakesch", client: "Editorial-Porträts", note: "Skulpturale Schwarz-Weiß-Spotporträts kombiniert mit markanter Abendmode und stimmungsvollen Editorial-Bildern." },
+        "moroccan-artisan-craft": { title: "Marokkanisches Kunsthandwerk", location: "Studio Marrakesch", client: "Artisan Lookbook", note: "Klare Studio-Produktfotografie für marokkanisches Vollleder und handgedrechseltes Thuya-Wurzelholz." },
+        "ivory-suit-editorial": { title: "Elfenbeinanzug & Spiegellicht", location: "Salon Marrakesch", client: "Fashion-Editorial", note: "Scharfe elfenbeinfarbene Schneiderei, handbemalter Strohhut und warme Messingspiegelungen bei Kerzenschein." },
+        "velvet-noir-salon": { title: "Velvet Noir & Salon", location: "Medina-Salons, Marrakesch", client: "Nächte in Marrakesch", note: "Schwarze Silhouetten, purpurrote Samtsessel, Kristallleuchter und stimmungsvolle Abendatmosphäre." },
+        "gilded-bar-muse": { title: "Kerzenschein an der Bar", location: "Marrakesch, Marokko", client: "Hospitality-Editorial", note: "Bernsteinfarbenes Kerzenlicht, Bronzeakzente und leuchtende Abendporträts an Marrakeschs ikonischer Bar." },
+        "candlelight-fez-portraits": { title: "Flamme & Roter Fes", location: "Medina, Marrakesch", client: "Privates Porträtshooting", note: "Intime Porträts im Licht einzelner Stabkerzen, mit Retro-Wählscheibentelefon und klassischem rotem Fes." },
+        "emerald-bar-gentleman": { title: "Abend in der Bibliotheksbar", location: "Salon Marrakesch", client: "Personal-Brand-Shooting", note: "Entspannte Abendporträts vor tiefgrünen Smaragdwänden, antiken Bücherregalen und warmen Messingleuchten." },
+        "atlas-rooftop-light": { title: "Dachterrassen & Atlaslicht", location: "Medina-Dächer & Atlasblick", client: "Reisende in Marrakesch", note: "Goldene Sonnenuntergänge über der Koutoubia, Terrassenkaffee vor verschneiten Atlasgipfeln und warmes Nachmittagslicht." },
+        "medina-dinner-nights": { title: "Rhythmus der Nächte", location: "Medina, Marrakesch", client: "Dinner & Live-Shows", note: "Marokkanische Live-Tanzdarbietungen, festliche Candlelight-Dinner und lebhafte Abende unter dem Sternenhimmel." },
+        "candlelit-salon-interiors": { title: "Der Vergoldete Speisesaal", location: "Marrakesch, Marokko", client: "Hospitality-Interieurs", note: "Botanische Decken, rote Samtsitze, Messingkandelaber und weißes Leinen vom Sonnenlicht bis Mitternacht." }
       }
     },
     it: {
@@ -116,7 +211,26 @@
         "champagne-velvet-muse": { title: "Champagne e Cremisi", location: "Marrakech, Marocco", client: "Editoriale privato", note: "Luce ambrata, specchi dorati e silhouette serali nei bar più intimi di Marrakech." },
         "golden-hour-terrace": { title: "Terrazza all’Ora d’Oro", location: "Terrazze della Medina", client: "Sessioni private", note: "Sole del tardo pomeriggio tra vetrate, cappelli di paglia, calici di rosé e muri terracotta." },
         "botanical-twilight": { title: "Crepuscolo Botanico", location: "Tetti di Marrakech", client: "Sessioni private", note: "L’ora blu sopra la Medina quando il verde incontra le lanterne accese e il lume di candela." },
-        "amber-table-stories": { title: "Storie di Tavola Ambrata", location: "Marrakech, Marocco", client: "Ospitalità ed Eventi", note: "Momenti spontanei di conversazione, rituali del tè marocchino e sorrisi attorno alla tavola." }
+        "amber-table-stories": { title: "Storie di Tavola Ambrata", location: "Marrakech, Marocco", client: "Ospitalità ed Eventi", note: "Momenti spontanei di conversazione, rituali del tè marocchino e sorrisi attorno alla tavola." },
+        "morocco-automotive-campaign": { title: "Grand Tour Marocco", location: "Rabat e Costa Marocchina", client: "Campagna Automotive", note: "Fotografia automotive in esterno tra design contemporaneo, archi monumentali in pietra, viali di palme e costa." },
+        "ben-youssef-romance": { title: "Cortile di Zellige", location: "Madrasa Ben Youssef, Marrakech", client: "Coppia privata", note: "Ritratti intimi di coppia incorniciati da stucchi intagliati, mosaici geometrici zellige e gallerie in cedro." },
+        "koutoubia-medina-walk": { title: "Sotto Archi Ocra", location: "Koutoubia e Medina, Marrakech", client: "Coppia privata", note: "Passeggiata soleggiata tra vicoli rosa ocra della Medina, archi scolpiti e l’ampia piazza della Koutoubia." },
+        "emerald-riad-vows": { title: "Promesse nel Riad Smeraldo", location: "Cortile di Riad, Marrakech", client: "Matrimonio privato", note: "Abiti tradizionali marocchini verde smeraldo tra vasche in zellige turchese, archi bianchi e luce di giardino." },
+        "palmeraie-desert-safari": { title: "Safari nel Palmeto", location: "Palmeraie e Dune, Marrakech", client: "Esperienza di Viaggio", note: "Caftani vivaci, passeggiate in cammello, buggy sulle dune e tè alla menta sotto tende berbere." },
+        "desert-dusk-horizons": { title: "Crepuscolo e Mongolfiere", location: "Agafay e Cieli di Marrakech", client: "Fuga nel Deserto", note: "Campi di lusso nel deserto, dune dorate, mongolfiere all’alba e riflessi calmi all’ora blu." },
+        "medina-personal-brand": { title: "Ritratti tra Souk e Riad", location: "Medina e Costa, Marocco", client: "Sessione Personal Brand", note: "Ritratti personal brand con luce naturale tra souk storici, balconi intagliati e mura costiere." },
+        "riad-courtyard-architecture": { title: "Santuari di Luce", location: "Riad della Medina, Marrakech", client: "Architettura e Ospitalità", note: "Studi architettonici di riad tradizionali: piscine smeraldo, stucchi scolpiti, porte in cedro e saloni silenziosi." },
+        "villa-interiors-gardens": { title: "Villa Minimalista e Giardini", location: "Palmeraie e Dintorni", client: "Ospitalità Boutique", note: "Suite minimaliste calde, lampade in rattan, piscine soleggiate e giardini tranquilli al tramonto." },
+        "chiaroscuro-studio-portraits": { title: "Chiaroscuro e Studio", location: "Studio e Lounge, Marrakech", client: "Ritratti Editoriali", note: "Ritratti monocromatici scolpiti da un riflettore affiancati a scatti di moda serale e atmosfere editoriali." },
+        "moroccan-artisan-craft": { title: "Artigianato Marocchino", location: "Studio Marrakech", client: "Lookbook Artigianale", note: "Fotografia di prodotto pulita dedicata alla pelletteria marocchina e al legno di tuia tornito a mano." },
+        "ivory-suit-editorial": { title: "Abito Avorio e Specchi", location: "Salone di Marrakech", client: "Editoriale Moda", note: "Sartoria avorio impeccabile, cappello dipinto a mano e caldi riflessi d’ottone tra luci di candela." },
+        "velvet-noir-salon": { title: "Velluto Noir e Salone", location: "Saloni della Medina", client: "Notti di Marrakech", note: "Silhouette nere sartoriali, poltrone in velluto cremisi, lampadari in cristallo e atmosfera serale." },
+        "gilded-bar-muse": { title: "Lume di Candela al Bar", location: "Marrakech, Marocco", client: "Editoriale Ospitalità", note: "Candele ambrate, dettagli in bronzo e ritratti luminosi nell’iconico bar serale di Marrakech." },
+        "candlelight-fez-portraits": { title: "Fiamma e Fez Cremisi", location: "Medina, Marrakech", client: "Sessione Ritratto Privata", note: "Ritratti intimi illuminati da candele alte, telefoni d’epoca e il tradizionale fez rosso marocchino." },
+        "emerald-bar-gentleman": { title: "Sera al Bar Biblioteca", location: "Salone di Marrakech", client: "Sessione Personal Brand", note: "Ritratti serali rilassati tra pareti verde smeraldo, librerie antiche e lampade in ottone." },
+        "atlas-rooftop-light": { title: "Terrazze e Luce dell’Atlante", location: "Terrazze e Vista Atlante", client: "Viaggiatori a Marrakech", note: "Tramonti dorati sulla Koutoubia, caffè in terrazza davanti alle vette innevate dell’Atlante e luce pomeridiana." },
+        "medina-dinner-nights": { title: "Ritmo delle Notti", location: "Medina, Marrakech", client: "Cene e Spettacoli", note: "Spettacoli di danza marocchina dal vivo, cene a lume di candela e brindisi sotto il cielo di Marrakech." },
+        "candlelit-salon-interiors": { title: "La Sala da Pranzo Dorata", location: "Marrakech, Marocco", client: "Interni Ospitalità", note: "Soffitti botanici, sedute in velluto rosso, candelabri in ottone e tovaglie bianche dal giorno alla notte." }
       }
     },
     pt: {
@@ -135,7 +249,26 @@
         "champagne-velvet-muse": { title: "Champanhe e Carmesim", location: "Marrakech, Marrocos", client: "Editorial privado", note: "Luz âmbar aconchegante, espelhos dourados e silhuetas noturnas nos bares secretos de Marrakech." },
         "golden-hour-terrace": { title: "Terraço na Hora Dourada", location: "Terraços da Medina", client: "Ensaios privados", note: "Sol de fim de tarde entrando pelas janelas, chapéus de palha, taças de rosé e muros terracota." },
         "botanical-twilight": { title: "Crepúsculo Botânico", location: "Terraços de Marrakech", client: "Ensaios privados", note: "A hora azul acima da Medina quando o verde encontra lanternas acesas e o brilho das velas." },
-        "amber-table-stories": { title: "Histórias à Mesa Âmbar", location: "Marrakech, Marrocos", client: "Hotelaria e Eventos", note: "Momentos espontâneos de conversa, rituais de chá marroquino e risadas ao redor da mesa." }
+        "amber-table-stories": { title: "Histórias à Mesa Âmbar", location: "Marrakech, Marrocos", client: "Hotelaria e Eventos", note: "Momentos espontâneos de conversa, rituais de chá marroquino e risadas ao redor da mesa." },
+        "morocco-automotive-campaign": { title: "Grand Tour Marrocos", location: "Rabat e Costa do Marrocos", client: "Campanha Automotiva", note: "Fotografia automotiva em locação unindo design contemporâneo, arcos monumentais de pedra, palmeiras e horizontes costeiros." },
+        "ben-youssef-romance": { title: "Pátio de Zellige", location: "Madraça Ben Youssef, Marrakech", client: "Casal privado", note: "Retratos íntimos de casal emoldurados por estuque esculpido, mosaicos geométricos zellige e galerias de cedro." },
+        "koutoubia-medina-walk": { title: "Sob Arcos Ocre", location: "Koutoubia e Medina, Marrakech", client: "Casal privado", note: "Caminhada ensolarada pelos becos rosados da Medina, arcos entalhados e a esplanada aberta diante da Koutoubia." },
+        "emerald-riad-vows": { title: "Votos no Riad Esmeralda", location: "Pátio de Riad, Marrakech", client: "Casamento privado", note: "Trajes tradicionais marroquinos verde-esmeralda entre espelhos d’água em zellige turquesa e arcos brancos." },
+        "palmeraie-desert-safari": { title: "Safári no Palmeiral", location: "Palmeraie e Dunas, Marrakech", client: "Experiência de Viagem", note: "Kaftans vibrantes, passeios de camelo, buggies nas dunas e chá de hortelã sob tendas berberes." },
+        "desert-dusk-horizons": { title: "Crepúsculo e Balões", location: "Agafay e Céus de Marrakech", client: "Refúgio no Deserto", note: "Acampamentos de luxo, manhãs douradas nas dunas, balões de ar quente e reflexos calmos na hora azul." },
+        "medina-personal-brand": { title: "Retratos no Souk e Riad", location: "Medina e Costa, Marrocos", client: "Ensaio Marca Pessoal", note: "Retratos de marca pessoal com luz natural entre souks históricos, varandas entalhadas e muralhas costeiras." },
+        "riad-courtyard-architecture": { title: "Santuários de Luz", location: "Riads da Medina, Marrakech", client: "Arquitetura e Hotelaria", note: "Estudos arquitetônicos de riads tradicionais: piscinas esmeralda, gessos esculpidos, portas de cedro e salões tranquilos." },
+        "villa-interiors-gardens": { title: "Villa Minimalista e Jardins", location: "Palmeraie e Arredores", client: "Hotelaria Boutique", note: "Suítes minimalistas acolhedoras, luminárias de rattan, piscinas ensolaradas e jardins serenos ao pôr do sol." },
+        "chiaroscuro-studio-portraits": { title: "Chiaroscuro e Estúdio", location: "Estúdio e Lounges, Marrakech", client: "Retratos Editoriais", note: "Retratos monocromáticos esculpidos por holofote combinados com moda noturna e atmosfera editorial." },
+        "moroccan-artisan-craft": { title: "Artesanato Marroquino", location: "Estúdio Marrakech", client: "Lookbook Artesanal", note: "Fotografia de produto limpa destacando couro marroquino legítimo e madeira de tuia torneada à mão." },
+        "ivory-suit-editorial": { title: "Terno Marfim e Espelhos", location: "Salão em Marrakech", client: "Editorial de Moda", note: "Alfaiataria marfim marcante, chapéu de palha pintado à mão e reflexos quentes de latão à luz de velas." },
+        "velvet-noir-salon": { title: "Veludo Noir e Salão", location: "Salões da Medina", client: "Noites de Marrakech", note: "Silhuetas pretas estruturadas, poltronas de veludo carmesim, lustres de cristal e atmosfera noturna sofisticada." },
+        "gilded-bar-muse": { title: "Luz de Velas no Bar", location: "Marrakech, Marrocos", client: "Editorial de Hotelaria", note: "Luz âmbar de velas, detalhes em bronze e retratos noturnos no bar mais marcante de Marrakech." },
+        "candlelight-fez-portraits": { title: "Chama e Fez Carmesim", location: "Medina, Marrakech", client: "Ensaio de Retrato Privado", note: "Retratos íntimos iluminados por velas altas, telefones antigos e o clássico fez vermelho marroquino." },
+        "emerald-bar-gentleman": { title: "Noite no Bar Biblioteca", location: "Salão em Marrakech", client: "Ensaio Marca Pessoal", note: "Retratos noturnos descontraídos diante de paredes verde-esmeralda, estantes antigas e luminárias de latão." },
+        "atlas-rooftop-light": { title: "Terraços e Luz do Atlas", location: "Terraços e Vista do Atlas", client: "Viajantes em Marrakech", note: "Pôr do sol dourado sobre a Koutoubia, café no terraço frente aos picos nevados do Atlas e luz da tarde." },
+        "medina-dinner-nights": { title: "Ritmo das Noites", location: "Medina, Marrakech", client: "Jantares e Shows", note: "Apresentações ao vivo de dança marroquina, jantares festivos à luz de velas e brindes sob o céu noturno." },
+        "candlelit-salon-interiors": { title: "A Sala de Jantar Dourada", location: "Marrakech, Marrocos", client: "Interiores de Hotelaria", note: "Tetos botânicos, assentos de veludo carmesim, candelabros de latão e linho branco do dia até a meia-noite." }
       }
     },
     zh: {
@@ -154,7 +287,26 @@
         "champagne-velvet-muse": { title: "香槟与绯红", location: "摩洛哥马拉喀什", client: "私人时尚拍摄", note: "马拉喀什隐秘酒吧中的暖琥珀灯光、鎏金镜框与迷人晚间剪影。" },
         "golden-hour-terrace": { title: "黄金时刻露台", location: "麦地那露台", client: "私人约拍", note: "斜阳穿过露台格窗，草帽、桃红酒与赤陶老城建筑相映生辉。" },
         "botanical-twilight": { title: "植韵暮色", location: "马拉喀什屋顶", client: "私人约拍", note: "老城上空的蓝调时刻，垂落绿植与玻璃灯笼、烛火柔和交融。" },
-        "amber-table-stories": { title: "琥珀餐桌故事", location: "摩洛哥马拉喀什", client: "酒店与活动", note: "摩洛哥茶道仪式、自然交谈与温暖笑声组成的晚宴纪实。" }
+        "amber-table-stories": { title: "琥珀餐桌故事", location: "摩洛哥马拉喀什", client: "酒店与活动", note: "摩洛哥茶道仪式、自然交谈与温暖笑声组成的晚宴纪实。" },
+        "morocco-automotive-campaign": { title: "摩洛哥公路大片", location: "拉巴特与摩洛哥海岸", client: "汽车商业广告", note: "现代汽车设计与摩洛哥宏伟石拱门、棕榈大道及大西洋海岸交融的实景商业摄影。" },
+        "ben-youssef-romance": { title: "马赛克庭院之恋", location: "马拉喀什本·优素福神学院", client: "私人情侣", note: "在雕花石膏、几何泽利吉瓷砖与雪松木回廊间定格的亲密情侣人像。" },
+        "koutoubia-medina-walk": { title: "赭红拱门漫步", location: "库图比亚与麦地那老城", client: "私人情侣", note: "漫步在阳光洒满的麦地那粉红巷弄、雕花拱门与库图比亚宣礼塔下的广场。" },
+        "emerald-riad-vows": { title: "祖母绿庭院誓言", location: "马拉喀什传统里亚德", client: "私人婚礼", note: "身着祖母绿摩洛哥传统礼服，在绿松石瓷砖水池与纯白拱门间留下的静谧婚礼影像。" },
+        "palmeraie-desert-safari": { title: "棕榈林沙漠之旅", location: "马拉喀什棕榈林与沙丘", client: "旅行体验", note: "色彩明丽的摩洛哥长袍、骆驼骑行、沙漠越野车与柏柏尔帐篷下的薄荷茶时光。" },
+        "desert-dusk-horizons": { title: "沙漠暮色与热气球", location: "阿加菲与马拉喀什天际", client: "沙漠度假", note: "奢华沙漠营地、金色沙丘晨光、升空热气球与蓝调时刻的静谧泳池倒影。" },
+        "medina-personal-brand": { title: "老城与里亚德人像", location: "摩洛哥麦地那与海岸", client: "个人品牌拍摄", note: "穿行于历史市集、雕花庭院阳台与阳光海岸城墙的自然光个人品牌人像。" },
+        "riad-courtyard-architecture": { title: "光影建筑圣殿", location: "马拉喀什老城里亚德", client: "酒店建筑摄影", note: "传统摩洛哥里亚德建筑美学：翡翠庭院泳池、雕花石膏、雪松木门与典雅客厅。" },
+        "villa-interiors-gardens": { title: "极简别墅与花园", location: "棕榈林与马拉喀什近郊", client: "精品酒店", note: "温暖极简套房、编织藤灯、阳光泳池建筑与日落时分宁静的摩洛哥花园。" },
+        "chiaroscuro-studio-portraits": { title: "明暗影棚人像", location: "马拉喀什影棚与酒廊", client: "时尚杂志人像", note: "极具雕塑感的黑白聚光灯棚拍人像与摩登晚间时尚人像的碰撞。" },
+        "moroccan-artisan-craft": { title: "摩洛哥匠心器物", location: "马拉喀什影棚", client: "手工艺画册", note: "极简影棚商业静物摄影，细腻呈现头层摩洛哥皮革与手工崖柏木雕工艺。" },
+        "ivory-suit-editorial": { title: "象牙白西装与镜光", location: "马拉喀什沙龙", client: "时尚大片", note: "利落象牙白条纹西装、手绘草帽与烛光沙龙中的暖调黄铜镜面光影。" },
+        "velvet-noir-salon": { title: "黑丝绒沙龙夜色", location: "麦地那沙龙", client: "马拉喀什之夜", note: "黑色修身剪影、绯红丝绒座椅、水晶吊灯与迷人的深夜沙龙氛围。" },
+        "gilded-bar-muse": { title: "鎏金吧台烛光", location: "摩洛哥马拉喀什", client: "酒店时尚拍摄", note: "琥珀烛火、青铜雕塑与马拉喀什标志性复古吧台前的迷人晚间人像。" },
+        "candlelight-fez-portraits": { title: "烛火与红菲斯帽", location: "马拉喀什麦地那", client: "私人人像约拍", note: "摇曳长烛、复古拨盘电话与经典绯红摩洛哥菲斯帽映衬下的细腻人像。" },
+        "emerald-bar-gentleman": { title: "书房吧台之夜", location: "马拉喀什沙龙", client: "个人品牌拍摄", note: "深邃祖母绿墙面、古董书柜与暖调黄铜台灯前的从容绅士夜色人像。" },
+        "atlas-rooftop-light": { title: "屋顶与阿特拉斯晨光", location: "麦地那露台与阿特拉斯雪山", client: "马拉喀什旅拍", note: "库图比亚上空的金色日落、远眺阿特拉斯雪山的露台咖啡与温暖午后阳光。" },
+        "medina-dinner-nights": { title: "马拉喀什之夜韵律", location: "马拉喀什麦地那", client: "私人晚宴与演出", note: "现场摩洛哥舞蹈演出、烛光晚宴与星夜下的欢聚干杯时刻。" },
+        "candlelit-salon-interiors": { title: "鎏金宴会厅", location: "摩洛哥马拉喀什", client: "酒店室内空间", note: "绿植穹顶、绯红丝绒卡座、黄铜烛台与洁白餐布，从午后斜阳到午夜柔光。" }
       }
     }
   };
@@ -345,7 +497,7 @@
         ctaTitle: "¿Listo para planear tu sesión en Marrakech?",
         ctaLead: "Cuéntale a Oussama tu fecha, lugar y estilo y recibe un presupuesto personalizado directamente por WhatsApp."
       },
-      work: { seoTitle: "Portfolio — Marrakech Photography | 14 Series", seoDesc: "Explora 14 series de fotografía en Marrakech: retratos, parejas, editorial, marca personal y eventos.", title: "Portfolio", grid: "Cuadrícula", index: "Índice", type: "Tipo", client: "Cliente", year: "Año", location: "Lugar", bookSimilar: "Pedir presupuesto para una sesión similar" },
+      work: { seoTitle: "Portfolio — Marrakech Photography | 33 Series", seoDesc: "Explora 33 series de fotografía en Marrakech y Marruecos: retratos, parejas, bodas, riads, desierto, campañas y eventos.", title: "Portfolio", grid: "Cuadrícula", index: "Índice", type: "Tipo", client: "Cliente", year: "Año", location: "Lugar", bookSimilar: "Pedir presupuesto para una sesión similar" },
       about: {
         seoTitle: "Sobre Oussama — Fotógrafo en Marrakech, Marruecos | Marrakech Photography",
         seoDesc: "Conoce a Oussama, fotógrafo en Marrakech, Marruecos. Fotografía natural y personal para parejas, bodas, retratos, maternidad y viajeros.",
@@ -494,7 +646,7 @@
         ctaTitle: "Bereit für Ihr Shooting in Marrakesch?",
         ctaLead: "Senden Sie Oussama Datum, Wunschort und Stil — Sie erhalten ein persönliches Angebot direkt über WhatsApp."
       },
-      work: { seoTitle: "Portfolio — Marrakech Photography | 14 Serien", seoDesc: "Entdecken Sie 14 Fotoserien aus Marrakesch: Porträts, Paare, Editorial, Personal Brand und Events.", title: "Portfolio", grid: "Raster", index: "Index", type: "Kategorie", client: "Kunde", year: "Jahr", location: "Ort", bookSimilar: "Angebot für ein ähnliches Shooting anfragen" },
+      work: { seoTitle: "Portfolio — Marrakech Photography | 33 Serien", seoDesc: "Entdecken Sie 33 Fotoserien aus Marrakesch und Marokko: Porträts, Paare, Hochzeiten, Riads, Wüste, Editorial und Events.", title: "Portfolio", grid: "Raster", index: "Index", type: "Kategorie", client: "Kunde", year: "Jahr", location: "Ort", bookSimilar: "Angebot für ein ähnliches Shooting anfragen" },
       about: {
         seoTitle: "Über Oussama — Fotograf in Marrakesch, Marokko | Marrakech Photography",
         seoDesc: "Lernen Sie Oussama kennen, Fotograf in Marrakesch, Marokko. Natürliche, persönliche Fotografie für Paare, Hochzeiten, Porträts und Reisende.",
@@ -643,7 +795,7 @@
         ctaTitle: "Pronto a pianificare il tuo shooting a Marrakech?",
         ctaLead: "Racconta a Oussama data, luogo e stile desiderati e ricevi un preventivo personalizzato direttamente su WhatsApp."
       },
-      work: { seoTitle: "Portfolio — Marrakech Photography | 14 Serie", seoDesc: "Esplora 14 serie fotografiche a Marrakech: ritratti, coppie, editoriale, personal brand ed eventi.", title: "Portfolio", grid: "Griglia", index: "Indice", type: "Tipo", client: "Cliente", year: "Anno", location: "Luogo", bookSimilar: "Richiedi preventivo per uno shooting simile" },
+      work: { seoTitle: "Portfolio — Marrakech Photography | 33 Serie", seoDesc: "Esplora 33 serie fotografiche a Marrakech e in Marocco: ritratti, coppie, matrimoni, riad, deserto, editoriale ed eventi.", title: "Portfolio", grid: "Griglia", index: "Indice", type: "Tipo", client: "Cliente", year: "Anno", location: "Luogo", bookSimilar: "Richiedi preventivo per uno shooting simile" },
       about: {
         seoTitle: "Chi è Oussama — Fotografo a Marrakech, Marocco | Marrakech Photography",
         seoDesc: "Scopri Oussama, fotografo a Marrakech, Marocco. Fotografia naturale e personale per coppie, matrimoni, ritratti, maternità e viaggiatori.",
@@ -792,7 +944,7 @@
         ctaTitle: "Pronto para planejar seu ensaio em Marrakech?",
         ctaLead: "Conte para Oussama sua data, local e estilo e receba um orçamento personalizado diretamente pelo WhatsApp."
       },
-      work: { seoTitle: "Portfólio — Marrakech Photography | 14 Séries", seoDesc: "Explore 14 séries fotográficas em Marrakech: retratos, casais, editorial, marca pessoal e eventos.", title: "Portfólio", grid: "Grade", index: "Índice", type: "Tipo", client: "Cliente", year: "Ano", location: "Local", bookSimilar: "Pedir orçamento para ensaio semelhante" },
+      work: { seoTitle: "Portfólio — Marrakech Photography | 33 Séries", seoDesc: "Explore 33 séries fotográficas em Marrakech e no Marrocos: retratos, casais, casamentos, riads, deserto, editorial e eventos.", title: "Portfólio", grid: "Grade", index: "Índice", type: "Tipo", client: "Cliente", year: "Ano", location: "Local", bookSimilar: "Pedir orçamento para ensaio semelhante" },
       about: {
         seoTitle: "Sobre Oussama — Fotógrafo em Marrakech, Marrocos | Marrakech Photography",
         seoDesc: "Conheça Oussama, fotógrafo em Marrakech, Marrocos. Fotografia natural e pessoal para casais, casamentos, retratos, gestantes e viajantes.",
@@ -941,7 +1093,7 @@
         ctaTitle: "准备好规划您的马拉喀什拍摄了吗？",
         ctaLead: "告诉 Oussama 您的日期、心仪地点与风格，即可在 WhatsApp 直接获得专属报价。"
       },
-      work: { seoTitle: "作品集 — Marrakech Photography | 14 组摄影系列", seoDesc: "浏览 14 组马拉喀什真实摄影系列：人像、情侣、时尚杂志、个人品牌与活动纪实。", title: "作品集", grid: "网格", index: "目录", type: "分类", client: "客户", year: "年份", location: "地点", bookSimilar: "预约同款风格拍摄" },
+      work: { seoTitle: "作品集 — Marrakech Photography | 33 组摄影系列", seoDesc: "浏览 33 组马拉喀什与摩洛哥真实摄影系列：人像、情侣、婚礼、里亚德建筑、沙漠、汽车广告与活动纪实。", title: "作品集", grid: "网格", index: "目录", type: "分类", client: "客户", year: "年份", location: "地点", bookSimilar: "预约同款风格拍摄" },
       about: {
         seoTitle: "关于 Oussama — 摩洛哥马拉喀什摄影师 | Marrakech Photography",
         seoDesc: "认识常驻摩洛哥马拉喀什的摄影师 Oussama，专注自然真实的情侣旅拍、婚礼、人像、孕妈与家庭摄影。",

@@ -15,8 +15,8 @@
  *   arrow keys, and interactive click/drag viewfinder minimap
  */
 (function () {
-  const BASE_W = 2080;
-  const BASE_H = 1320;
+  const BASE_W = 3560;
+  const BASE_H = 2460;
   const SPACE_EXPAND = 1.12;
   const WORLD_W = Math.round(BASE_W * SPACE_EXPAND);
   const WORLD_H = Math.round(BASE_H * SPACE_EXPAND);

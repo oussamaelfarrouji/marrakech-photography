@@ -85,8 +85,8 @@
         ctaLead: "Tell Oussama what you have in mind — date, location, and style — and receive a personalized quotation directly on WhatsApp."
       },
       work: {
-        seoTitle: "Work — Marrakech Photography Portfolio | 14 Series",
-        seoDesc: "Explore 14 photography series captured in Marrakech: portraits, couples, weddings, interiors, editorial, teams, and Moroccan craft.",
+        seoTitle: "Work — Marrakech Photography Portfolio | 33 Series",
+        seoDesc: "Explore 33 photography series captured in Marrakech and Morocco: portraits, couples, weddings, riads, desert safaris, automotive campaigns, and evening editorial.",
         title: "Work",
         grid: "Grid",
         index: "Index",
@@ -359,8 +359,8 @@
         ctaLead: "Partagez votre projet avec Oussama — date, lieu et ambiance — et recevez un devis personnalisé sur WhatsApp."
       },
       work: {
-        seoTitle: "Portfolio — Marrakech Photography | 14 Séries",
-        seoDesc: "Découvrez 14 séries photo réalisées à Marrakech : portraits, couples, mariages, intérieurs, éditorial, équipes et artisanat.",
+        seoTitle: "Portfolio — Marrakech Photography | 33 Séries",
+        seoDesc: "Découvrez 33 séries photo réalisées à Marrakech et au Maroc : portraits, couples, mariages, riads, désert, campagnes automobiles et éditorial.",
         title: "Portfolio",
         grid: "Grille",
         index: "Index",
@@ -633,8 +633,8 @@
         ctaLead: "شارك أسامة تفاصيل جلستك — التاريخ والموقع والخدمة — واحصل على عرض سعر مخصص عبر واتساب."
       },
       work: {
-        seoTitle: "الأعمال — معرض مراكش فوتوغرافي | 14 سلسلة",
-        seoDesc: "استكشف 14 سلسلة تصوير فوتوغرافي في مراكش: بورتريه، أزواج، أعراس، ديكور داخلي، تصوير تحريري وحرف مغربية.",
+        seoTitle: "الأعمال — معرض مراكش فوتوغرافي | 33 سلسلة",
+        seoDesc: "استكشف 33 سلسلة تصوير فوتوغرافي في مراكش والمغرب: بورتريه، أزواج، أعراس، رياضات، صحراء، حملات تجارية وتصوير تحريري.",
         title: "الأعمال",
         grid: "شبكة",
         index: "فهرس",
