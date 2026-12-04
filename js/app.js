@@ -53,6 +53,15 @@
     return ROOT + path;
   };
 
+  window.MP_THUMB = function (path) {
+    if (!path) return "";
+    if (/^(https?:|data:|\/)/.test(path)) return path;
+    if (path.startsWith("photos/") && !path.startsWith("photos/about/") && /\.(jpe?g|png)$/i.test(path)) {
+      return ROOT + "photos-thumb/" + path.slice(7).replace(/\.(jpe?g|png)$/i, ".webp");
+    }
+    return ROOT + path;
+  };
+
   window.MP_URL = function (route, targetLang, queryStr) {
     const langCode = targetLang || activeLang;
     const seoTree = SUPPORTED_LANGS.includes(langCode) ? langCode : "en";
@@ -63,6 +72,10 @@
 
   function asset(p) {
     return window.MP_ASSET(p);
+  }
+
+  function thumb(p) {
+    return window.MP_THUMB(p);
   }
 
   function url(route, queryStr, langOverride) {
@@ -166,7 +179,7 @@
           <div class="airbnb-grid">
             <article class="airbnb-card">
               <div class="airbnb-card-media">
-                <img src="${asset("photos/portraits/red-fez-portraits/01.jpg")}" alt="${svc.title}" loading="lazy" />
+                <img src="${thumb("photos/portraits/red-fez-portraits/01.jpg")}" alt="${svc.title}" loading="lazy" />
                 <span class="airbnb-card-pill">${pack.home.airbnbServicesLabel}</span>
               </div>
               <div class="airbnb-card-body">
@@ -181,7 +194,7 @@
 
             <article class="airbnb-card">
               <div class="airbnb-card-media">
-                <img src="${asset("photos/portraits/golden-hour-terrace/02.jpg")}" alt="${exp.title}" loading="lazy" />
+                <img src="${thumb("photos/portraits/golden-hour-terrace/02.jpg")}" alt="${exp.title}" loading="lazy" />
                 <span class="airbnb-card-pill">${pack.home.airbnbExpLabel}</span>
               </div>
               <div class="airbnb-card-body">
@@ -482,7 +495,11 @@
     const selectedSeries = data.series.slice(0, 6);
     const featuredJournal = journal.slice(0, 3);
 
-    sheet.innerHTML = `
+    let sheetHydrated = false;
+    const ensureSheetRendered = () => {
+      if (sheetHydrated) return;
+      sheetHydrated = true;
+      sheet.innerHTML = `
       <div class="sub-container" style="padding-top:96px;">
         <div style="display:flex;justify-content:flex-end;margin-bottom:18px;">
           <button type="button" class="pill-btn" id="close-explore-sheet">&uarr; ${pack.nav.backToWall}</button>
@@ -505,7 +522,7 @@
                 return `
               <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
                 <div class="work-card-img-wrap">
-                  <img src="${asset(s.frames[0])}" alt="${s.title} — ${s.location}" loading="lazy" />
+                  <img src="${thumb(s.frames[0])}" alt="${s.title} — ${s.location}" loading="lazy" />
                 </div>
                 <div class="work-card-caption">
                   <span class="work-card-name">${s.title}</span>
@@ -578,7 +595,7 @@
                 return `
                 <a href="${url(`/locations/${loc.slug}`)}" class="media-tile">
                   <div class="media-tile-img">
-                    <img src="${asset(loc.hero)}" alt="${t.name} — ${cfg.brand.name}" loading="lazy" />
+                    <img src="${thumb(loc.hero)}" alt="${t.name} — ${cfg.brand.name}" loading="lazy" />
                   </div>
                   <h3 class="editorial-h3">${t.name}</h3>
                   <p class="media-tile-desc">${t.shortDesc}</p>
@@ -607,7 +624,7 @@
                 return `
                 <a href="${url(`/journal/${art.slug}`)}" class="media-tile">
                   <div class="media-tile-img">
-                    <img src="${asset(art.hero)}" alt="${t.title}" loading="lazy" />
+                    <img src="${thumb(art.hero)}" alt="${t.title}" loading="lazy" />
                   </div>
                   <div class="media-tile-meta"><span>${art.category}</span><span>&middot;</span><span>${art.readTime} ${pack.common.minRead}</span></div>
                   <h3 class="editorial-h3">${t.title}</h3>
@@ -623,9 +640,12 @@
         ${renderFooter()}
       </div>
     `;
+      sheet.querySelector("#close-explore-sheet").addEventListener("click", () => setExplore(false));
+    };
     appEl.appendChild(sheet);
 
     const setExplore = (open, scrollTargetId) => {
+      if (open) ensureSheetRendered();
       body.classList.toggle("explore-open", open);
       sheet.setAttribute("aria-hidden", open ? "false" : "true");
       if (open) {
@@ -642,7 +662,6 @@
 
     exploreBtn.addEventListener("click", () => setExplore(true));
     airbnbWallBtn.addEventListener("click", () => setExplore(true, "experiences"));
-    sheet.querySelector("#close-explore-sheet").addEventListener("click", () => setExplore(false));
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && body.classList.contains("explore-open")) setExplore(false);
     });
@@ -689,7 +708,7 @@
                 return `
               <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
                 <div class="work-card-img-wrap">
-                  <img src="${asset(s.frames[0])}" alt="${s.title} — ${s.location}" loading="lazy" />
+                  <img src="${thumb(s.frames[0])}" alt="${s.title} — ${s.location}" loading="lazy" />
                 </div>
                 <div class="work-card-caption">
                   <span class="work-card-name">${s.title}</span>
@@ -704,7 +723,7 @@
               .map((raw) => {
                 const s = locSeries(raw);
                 return `
-              <a href="${url(`/work/${s.slug}`)}" class="index-row" data-cover="${asset(s.frames[0])}" data-aspect="${s.aspect}">
+              <a href="${url(`/work/${s.slug}`)}" class="index-row" data-cover="${thumb(s.frames[0])}" data-aspect="${s.aspect}">
                 <span class="index-title">${s.title}</span>
                 <span class="index-cell index-cat">${s.categoryLabel}</span>
                 <span class="index-cell index-client">${s.client}</span>
@@ -966,7 +985,7 @@
                     .map(
                       (s) => `
                     <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
-                      <div class="work-card-img-wrap"><img src="${asset(s.frames[0])}" alt="${s.title}" loading="lazy" /></div>
+                      <div class="work-card-img-wrap"><img src="${thumb(s.frames[0])}" alt="${s.title}" loading="lazy" /></div>
                       <div class="work-card-caption"><span class="work-card-name">${s.title}</span><span class="work-card-sub">${s.location}</span></div>
                     </a>`
                     )
@@ -983,7 +1002,7 @@
               .map(
                 (loc) => `
               <a href="${url(`/locations/${loc.slug}`)}" class="media-tile">
-                <div class="media-tile-img"><img src="${asset(loc.hero)}" alt="${loc[contentLang].name}" loading="lazy" /></div>
+                <div class="media-tile-img"><img src="${thumb(loc.hero)}" alt="${loc[contentLang].name}" loading="lazy" /></div>
                 <h3 class="editorial-h3">${loc[contentLang].name}</h3>
                 <p class="media-tile-desc">${loc[contentLang].shortDesc}</p>
               </a>`
@@ -1032,7 +1051,7 @@
             return `
               <a href="${url(`/locations/${loc.slug}`)}" class="media-tile">
                 <div class="media-tile-img is-tall">
-                  <img src="${asset(loc.hero)}" alt="${t.name} photography in Morocco" loading="lazy" />
+                  <img src="${thumb(loc.hero)}" alt="${t.name} photography in Morocco" loading="lazy" />
                 </div>
                 <h2 class="editorial-h3">${t.name}</h2>
                 <p class="media-tile-desc">${t.shortDesc}</p>
@@ -1113,7 +1132,7 @@
                     .map(
                       (s) => `
                     <a href="${url(`/work/${s.slug}`)}" class="work-card ${s.aspect === "landscape" ? "is-landscape" : "is-portrait"}">
-                      <div class="work-card-img-wrap"><img src="${asset(s.frames[0])}" alt="${s.title}" loading="lazy" /></div>
+                      <div class="work-card-img-wrap"><img src="${thumb(s.frames[0])}" alt="${s.title}" loading="lazy" /></div>
                       <div class="work-card-caption"><span class="work-card-name">${s.title}</span><span class="work-card-sub">${s.categoryLabel}, ${s.year}</span></div>
                     </a>`
                     )
@@ -1184,8 +1203,8 @@
               <p class="editorial-sub">${a.philosophyText}</p>
             </div>
             <div class="editorial-two-col" style="gap:20px;">
-              <div class="media-tile-img is-tall"><img src="${asset("photos/personal-brand/vintage-library-notes/01.jpg")}" alt="Marrakech evening salon light" loading="lazy" /></div>
-              <div class="media-tile-img is-tall"><img src="${asset("photos/portraits/moorish-arch-duo/01.jpg")}" alt="Marrakech Medina arch light" loading="lazy" /></div>
+              <div class="media-tile-img is-tall"><img src="${thumb("photos/personal-brand/vintage-library-notes/01.jpg")}" alt="Marrakech evening salon light" loading="lazy" /></div>
+              <div class="media-tile-img is-tall"><img src="${thumb("photos/portraits/moorish-arch-duo/01.jpg")}" alt="Marrakech Medina arch light" loading="lazy" /></div>
             </div>
           </div>
         </section>
@@ -1343,7 +1362,7 @@
               .map(
                 (m) => `
               <a href="${url(`/journal/${m.slug}`)}" class="media-tile">
-                <div class="media-tile-img"><img src="${asset(m.hero)}" alt="${m[contentLang].title}" loading="lazy" /></div>
+                <div class="media-tile-img"><img src="${thumb(m.hero)}" alt="${m[contentLang].title}" loading="lazy" /></div>
                 <h3 class="editorial-h3">${m[contentLang].title}</h3>
                 <p class="media-tile-desc">${m[contentLang].excerpt}</p>
               </a>`
@@ -1394,7 +1413,7 @@
             <p class="lead-copy">${b.lead}</p>
 
             <div class="book-editorial-preview">
-              <img src="${asset("photos/couples/candlelit-couples/01.jpg")}" alt="Marrakech Photography session" loading="eager" />
+              <img src="${thumb("photos/couples/candlelit-couples/01.jpg")}" alt="Marrakech Photography session" loading="eager" />
             </div>
 
             <ol class="book-steps">

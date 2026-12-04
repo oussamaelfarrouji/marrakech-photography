@@ -320,19 +320,19 @@ ${staticMainHtml}
     <img id="index-preview-img" alt="" />
   </div>
 
-  <script src="${rootPrefix}js/config.js"></script>
-  <script src="${rootPrefix}js/i18n-extra.js"></script>
-  <script src="${rootPrefix}js/i18n.js"></script>
-  <script src="${rootPrefix}js/data.js"></script>
-  <script src="${rootPrefix}js/content.js"></script>
-  <script src="${rootPrefix}js/content-i18n.js"></script>
-  <script src="${rootPrefix}js/journal.js"></script>
-  <script src="${rootPrefix}js/journal-i18n.js"></script>
-  <script src="${rootPrefix}js/analytics.js"></script>
-  <script src="${rootPrefix}js/whatsapp.js"></script>
-  <script src="${rootPrefix}js/viewer.js"></script>
-  <script src="${rootPrefix}js/wall.js"></script>
-  <script src="${rootPrefix}js/app.js"></script>
+  <script defer src="${rootPrefix}js/config.js"></script>
+  <script defer src="${rootPrefix}js/i18n-extra.js"></script>
+  <script defer src="${rootPrefix}js/i18n.js"></script>
+  <script defer src="${rootPrefix}js/data.js"></script>
+  <script defer src="${rootPrefix}js/content.js"></script>
+  <script defer src="${rootPrefix}js/content-i18n.js"></script>
+  <script defer src="${rootPrefix}js/journal.js"></script>
+  <script defer src="${rootPrefix}js/journal-i18n.js"></script>
+  <script defer src="${rootPrefix}js/analytics.js"></script>
+  <script defer src="${rootPrefix}js/whatsapp.js"></script>
+  <script defer src="${rootPrefix}js/viewer.js"></script>
+  <script defer src="${rootPrefix}js/wall.js"></script>
+  <script defer src="${rootPrefix}js/app.js"></script>
 </body>
 </html>`;
 }

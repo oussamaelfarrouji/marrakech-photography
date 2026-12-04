@@ -45,6 +45,10 @@
     return typeof window.MP_ASSET === 'function' ? window.MP_ASSET(p) : p;
   }
 
+  function resolveThumb(p) {
+    return typeof window.MP_THUMB === 'function' ? window.MP_THUMB(p) : resolveAsset(p);
+  }
+
   function resolveUrl(route, query) {
     return typeof window.MP_URL === 'function' ? window.MP_URL(route, null, query) : `#${route}`;
   }
@@ -58,8 +62,10 @@
       btn.setAttribute('aria-label', `Frame ${i + 1} of ${series.frames.length}`);
       btn.setAttribute('aria-selected', i === frameIdx ? 'true' : 'false');
       const img = document.createElement('img');
-      img.src = resolveAsset(src);
+      img.src = resolveThumb(src);
       img.alt = `${series.title} thumbnail ${i + 1}`;
+      img.loading = 'lazy';
+      img.decoding = 'async';
       btn.appendChild(img);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -109,6 +115,7 @@
     const list = getSeriesList();
     const series = list[seriesIdx];
     const src = resolveAsset(series.frames[frameIdx]);
+    const thumbSrc = resolveThumb(series.frames[frameIdx]);
 
     titleEl.textContent = series.title;
     sub1El.textContent = `${series.category}, ${series.year}`;
@@ -130,7 +137,7 @@
       incoming.src = src;
       incoming.alt = `${series.title} — frame ${frameIdx + 1}`;
       incoming.style.transform = 'translate3d(0, 0, 0) scale(1)';
-      ambientEl.style.backgroundImage = `url("${src}")`;
+      ambientEl.style.backgroundImage = `url("${thumbSrc}")`;
 
       if (sourceRect) {
         // Immediate visibility on first open, then FLIP zoom from wall tile position

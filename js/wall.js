@@ -197,6 +197,24 @@
       stage.classList.toggle('has-focus', focusedIndex >= 0);
     }
 
+    function resolveFull(src) {
+      return typeof window.MP_ASSET === 'function' ? window.MP_ASSET(src) : src;
+    }
+
+    function resolveThumb(src) {
+      return typeof window.MP_THUMB === 'function' ? window.MP_THUMB(src) : resolveFull(src);
+    }
+
+    function hydrateImg(img, priority) {
+      if (!img || img.dataset.loaded) return;
+      img.dataset.loaded = '1';
+      if (priority && 'fetchPriority' in img) {
+        img.fetchPriority = priority;
+      }
+      img.loading = 'eager';
+      img.src = img.dataset.src;
+    }
+
     data.series.forEach((series, idx) => {
       const w = series.wall;
       const card = document.createElement('a');
@@ -206,21 +224,28 @@
       card.dataset.index = String(idx);
       card.style.width = `${w.w}px`;
       card.style.height = `${w.h}px`;
+      card.style.visibility = 'hidden';
       card.setAttribute('aria-label', `${series.title} — ${series.category}, ${series.year}`);
 
       const media = document.createElement('div');
       media.className = 'wall-card-media';
+      media.style.backgroundColor = series.ambient || '#8b877f';
       // Set initial idle optical blur immediately
       media.style.setProperty('--b', `${getOpticalBlurPx(w.plane, false, -1)}px`);
 
       const imgs = series.frames.map((src, fIdx) => {
         const img = document.createElement('img');
         img.className = 'wall-card-img' + (fIdx === 0 ? ' is-active' : '');
-        img.src = typeof window.MP_ASSET === 'function' ? window.MP_ASSET(src) : src;
+        img.dataset.src = resolveThumb(src);
+        img.dataset.fallback = resolveFull(src);
         img.alt = `${series.title} ${fIdx + 1}`;
-        img.loading = fIdx === 0 ? 'eager' : 'lazy';
         img.decoding = 'async';
         img.draggable = false;
+        img.addEventListener('error', () => {
+          if (img.dataset.fallback && img.src !== img.dataset.fallback) {
+            img.src = img.dataset.fallback;
+          }
+        }, { once: true });
         media.appendChild(img);
         return img;
       });
@@ -251,10 +276,13 @@
       card.appendChild(caption);
       stage.appendChild(card);
 
+      let itemRef = null;
       function setFrame(fIdx) {
         if (cardState[idx].activeFrame === fIdx) return;
         cardState[idx].activeFrame = fIdx;
-        if (imgs[fIdx]) imgs[fIdx].loading = 'eager';
+        if (itemRef && itemRef.isNearViewport) {
+          hydrateImg(imgs[fIdx], 'auto');
+        }
         imgs.forEach((im, i) => im.classList.toggle('is-active', i === fIdx));
         segs.forEach((sg, i) => sg.classList.toggle('is-active', i === fIdx));
         badge.textContent = `${fIdx + 1}/${series.frames.length}`;
@@ -264,7 +292,7 @@
       const centerY = (w.y + w.h * 0.5) * SPACE_EXPAND;
       const baseTileX = Math.floor(centerX / WORLD_W);
       const baseTileY = Math.floor(centerY / WORLD_H);
-      cardEls.push({
+      itemRef = {
         card,
         media,
         imgs,
@@ -281,12 +309,15 @@
         curTileY: baseTileY,
         verticalStep: getVerticalStep(series.frames.length),
         setFrame,
+        visible: false,
+        isNearViewport: false,
         screenX: 0,
         screenY: 0,
         screenW: w.w,
         screenH: w.h,
         microScale: 0.997
-      });
+      };
+      cardEls.push(itemRef);
 
       function updateCaptionSide() {
         const r = card.getBoundingClientRect();
@@ -305,9 +336,7 @@
         scrubUnlocked = false;
         applyOpticalBlur();
         updateCaptionSide();
-        imgs.forEach((im) => {
-          im.loading = 'eager';
-        });
+        imgs.forEach((im) => hydrateImg(im, 'auto'));
       });
 
       card.addEventListener('mousemove', (e) => {
@@ -672,6 +701,9 @@
       // Position every card seamlessly across its parallax depth plane + crisp focus lift
       const homeX = WORLD_W * 0.5;
       const homeY = WORLD_H * 0.5;
+      const preloadMargin = Math.max(vw, vh) * 0.45;
+      const cullMargin = 140;
+
       for (let i = 0; i < cardEls.length; i++) {
         const item = cardEls[i];
         const depth = PLANE_DEPTHS[item.w.plane];
@@ -713,18 +745,44 @@
         item.screenW = screenW;
         item.screenH = screenH;
 
-        item.card.style.transform = `translate3d(${screenX.toFixed(2)}px, ${screenY.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+        const inPreload =
+          screenX + screenW > -preloadMargin &&
+          screenX < vw + preloadMargin &&
+          screenY + screenH > -preloadMargin &&
+          screenY < vh + preloadMargin;
+        const inView =
+          screenX + screenW > -cullMargin &&
+          screenX < vw + cullMargin &&
+          screenY + screenH > -cullMargin &&
+          screenY < vh + cullMargin;
+
+        item.isNearViewport = inPreload;
+
+        if (inPreload) {
+          const activeImg = item.imgs[cardState[i].activeFrame];
+          hydrateImg(activeImg, inView ? 'high' : 'low');
+        }
+
+        const shouldShow = inView || i === focusedIndex;
+        if (item.visible !== shouldShow) {
+          item.visible = shouldShow;
+          item.card.style.visibility = shouldShow ? '' : 'hidden';
+        }
+        if (shouldShow) {
+          item.card.style.transform = `translate3d(${screenX.toFixed(2)}px, ${screenY.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+        }
       }
 
-      // Update live photo-sampled ambient backdrop every 2nd frame for ultra-smooth 60fps
-      if (frameCount % 2 === 1 || frameCount < 6) {
+      // Update live photo-sampled ambient backdrop every 3rd frame for ultra-smooth 60-120fps
+      if (frameCount % 3 === 1 || frameCount < 8) {
         drawAmbientGlow(vw, vh);
       }
 
       rafId = requestAnimationFrame(tick);
     }
 
-    rafId = requestAnimationFrame(tick);
+    // Run first frame immediately so visible hero thumbnails start fetching on ms 0
+    tick();
   }
 
   function unmount() {
