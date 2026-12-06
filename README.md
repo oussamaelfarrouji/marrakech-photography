@@ -2,11 +2,11 @@
 
 Official website for **Marrakech Photography** by **Oussama** (Marrakech, Morocco), preserving the original endless 3-plane Wall design while adding full multilingual SEO, WhatsApp custom quotation booking, Google Business & Airbnb integrations, and Studio Settings management.
 
-- **Live Website:** https://oussamaelfarrouji.github.io/marrakech-photography/
-- **English:** https://oussamaelfarrouji.github.io/marrakech-photography/en/
-- **Français:** https://oussamaelfarrouji.github.io/marrakech-photography/fr/
-- **العربية (RTL):** https://oussamaelfarrouji.github.io/marrakech-photography/ar/
-- **Sitemap:** https://oussamaelfarrouji.github.io/marrakech-photography/sitemap.xml
+- **Live Website:** https://marrakechphotography.com/
+- **English:** https://marrakechphotography.com/en/
+- **Français:** https://marrakechphotography.com/fr/
+- **العربية (RTL):** https://marrakechphotography.com/ar/
+- **Sitemap:** https://marrakechphotography.com/sitemap.xml
 
 ---
 

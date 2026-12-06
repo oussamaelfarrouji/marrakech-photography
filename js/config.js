@@ -6,8 +6,8 @@
  */
 
 const SITE_CONFIG = {
-  siteUrl: "https://oussamaelfarrouji.github.io/marrakech-photography",
-  basePath: "/marrakech-photography",
+  siteUrl: "https://marrakechphotography.com",
+  basePath: "",
 
   brand: {
     name: "Marrakech Photography",

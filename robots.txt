@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 
-Sitemap: https://oussamaelfarrouji.github.io/marrakech-photography/sitemap.xml
+Sitemap: https://marrakechphotography.com/sitemap.xml
